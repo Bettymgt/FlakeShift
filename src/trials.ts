@@ -1,7 +1,7 @@
-import { chromium, type Page, type Browser } from '@playwright/test';
-import { mount } from './sample.ts';
-import type { Store } from './store.ts';
-import { join } from 'node:path';
+import { chromium, type Page, type Browser } from "@playwright/test";
+import { mount } from "./sample.ts";
+import type { Store } from "./store.ts";
+import { join } from "node:path";
 
 export type Trial = {
   name: string;
@@ -27,41 +27,53 @@ async function runTrial(
   browser: Browser,
   delay: number,
   cycle: number,
-  phase: 'before' | 'after' | 'control',
+  phase: "before" | "after" | "control",
   scenario: Scenario,
-  index: number
+  index: number,
 ): Promise<Trial> {
   const name = `${phase}-${index}`;
-  const quantity = (cycle + index) % 5 + 1;
-  const broken = phase === 'control';
+  const quantity = ((cycle + index) % 5) + 1;
+  const broken = phase === "control";
   const started = performance.now();
 
   const context = await browser.newContext();
   const page = await context.newPage();
 
   const events: string[] = [];
-  const trace = name + '.zip';
-  let error = '';
+  const trace = name + ".zip";
+  let error = "";
   let wrongAmount = false;
 
   try {
-    await context.tracing.start({ snapshots: true, screenshots: true, sources: false });
-    page.on('console', (msg) => {
+    await context.tracing.start({
+      snapshots: true,
+      screenshots: true,
+      sources: false,
+    });
+    page.on("console", (msg) => {
       events.push(msg.text());
     });
     await mount(page, delay, broken, quantity);
     try {
       await scenario(page, quantity);
     } catch (err) {
-      if (!(err instanceof Error) || !('matcherResult' in err)) throw err;
+      if (!(err instanceof Error) || !("matcherResult" in err)) throw err;
       error = err.message;
-      const match = err.matcherResult as {name:string, actual:unknown, expected:unknown};
-      wrongAmount = match.name === 'toBe' && match.expected === String(quantity * 12)
-        && match.actual === String(quantity * 12 + 1);
-      await page.evaluate(() => console.info('Assertion failed at ' + performance.now() + 'ms'));
+      const match = err.matcherResult as {
+        name: string;
+        actual: unknown;
+        expected: unknown;
+      };
+      wrongAmount =
+        match.name === "toBe" &&
+        match.expected === String(quantity * 12) &&
+        match.actual === String(quantity * 12 + 1);
+      await page.evaluate(() =>
+        console.info("Assertion failed at " + performance.now() + "ms"),
+      );
     }
     // Record eventual completion only after capturing the assertion verdict.
-    await page.locator('#receipt').waitFor();
+    await page.locator("#receipt").waitFor();
     await context.tracing.stop({ path: join(store.dir, trace) });
   } finally {
     await context.close();
@@ -72,7 +84,7 @@ async function runTrial(
     delay,
     quantity,
     broken,
-    passed: error === '',
+    passed: error === "",
     error,
     wrongAmount,
     trace,
@@ -84,21 +96,25 @@ async function runTrial(
 export async function trials(
   store: Store,
   cycle: number,
-  phase: 'before' | 'after' | 'control',
-  scenario: Scenario
+  phase: "before" | "after" | "control",
+  scenario: Scenario,
 ): Promise<Trial[]> {
   const trials: Trial[] = [];
-  const executablePath = process.env['CHROMIUM_PATH'];
-  const browser = await chromium.launch(executablePath ? {executablePath} : {});
+  const executablePath = process.env["CHROMIUM_PATH"];
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : {},
+  );
   const delays = {
     before: DELAYS_BEFORE,
-    after: [...DELAYS_BEFORE, ...DELAYS_AFTER, 100 + (cycle * 37) % 800],
-    control: DELAYS_CONTROL
+    after: [...DELAYS_BEFORE, ...DELAYS_AFTER, 100 + ((cycle * 37) % 800)],
+    control: DELAYS_CONTROL,
   }[phase];
 
   try {
-    for (const [i,delay] of delays.entries()) {
-      const trial = await store.once(phase + '-' + i, () => runTrial(store, browser, delay, cycle, phase, scenario, i));
+    for (const [i, delay] of delays.entries()) {
+      const trial = await store.once(phase + "-" + i, () =>
+        runTrial(store, browser, delay, cycle, phase, scenario, i),
+      );
       trials.push(trial);
     }
   } finally {

@@ -1,54 +1,82 @@
-import type { AgentWorkflowCheckpoint, AgentSpec } from "@future-agi/omega-core";
-import { chatCompletionsModel, ProviderRegistry, ToolRegistry, OmegaRuntime, AgentWorkflowRunner, defineWorkflow, inputStep, outputStep, toolStep, agentStep } from '@future-agi/omega-core';
+import type {
+  AgentWorkflowCheckpoint,
+  AgentSpec,
+} from "@future-agi/omega-core";
+import {
+  chatCompletionsModel,
+  ProviderRegistry,
+  ToolRegistry,
+  OmegaRuntime,
+  AgentWorkflowRunner,
+  defineWorkflow,
+  inputStep,
+  outputStep,
+  toolStep,
+  agentStep,
+} from "@future-agi/omega-core";
 
-const brief = " Answer in one sentence under 35 words. Only use observed facts. Preserve all assertions and timeouts. Never skip tests.";
+const brief =
+  " Answer in one sentence under 35 words. Only use observed facts. Preserve all assertions and timeouts. Never skip tests.";
 
 const model = chatCompletionsModel({
   id: "local",
   model: "qwen3.5-4b",
   baseUrl: "http://127.0.0.1:9931/v1",
-  retry: false
+  retry: false,
 });
 
-export function buildGraph(tools: ToolRegistry, save: (checkpoint: AgentWorkflowCheckpoint, runId: string) => void) {
+export function buildGraph(
+  tools: ToolRegistry,
+  save: (checkpoint: AgentWorkflowCheckpoint, runId: string) => void,
+) {
   const investigator: AgentSpec = {
     id: "investigator",
     name: "Investigator",
-    instructions: "Analyze trace facts from baseline summary to discriminate mixed vs deterministic behavior patterns." + brief,
+    instructions:
+      "State the observed pass fraction and whether results are mixed. Report an immediate empty string as a value mismatch. Do not infer timeouts." +
+      brief,
     model: model.id,
-    tools: []
+    tools: [],
   };
 
   const diagnostician: AgentSpec = {
     id: "diagnostician",
     name: "Diagnostician",
-    instructions: "Explain race conditions using baseline summary and investigator findings to pinpoint timing conflicts." + brief,
+    instructions:
+      "Compare payment, failing assertion and receipt timestamps. State which came first. Do not infer timeouts." +
+      brief,
     model: model.id,
-    tools: []
+    tools: [],
   };
 
   const repair: AgentSpec = {
     id: "repair",
     name: "Repair",
-    instructions: "Request minimal fix strategy using event-based readiness signals from diagnostician analysis." + brief,
+    instructions:
+      "Request minimal fix strategy using event-based readiness signals from diagnostician analysis." +
+      brief,
     model: model.id,
-    tools: []
+    tools: [],
   };
 
   const verifier: AgentSpec = {
     id: "verifier",
     name: "Verifier",
-    instructions: "Assess patch evidence against checks summary and diagnosis to validate correctness." + brief,
+    instructions:
+      "Assess patch evidence against checks summary and diagnosis to validate correctness." +
+      brief,
     model: model.id,
-    tools: []
+    tools: [],
   };
 
   const reporter: AgentSpec = {
     id: "reporter",
     name: "Reporter",
-    instructions: "Prepare QA handoff using diagnosis, verifier results, and checks summary for stakeholder review." + brief,
+    instructions:
+      "Prepare QA handoff using diagnosis, verifier results, and checks summary for stakeholder review." +
+      brief,
     model: model.id,
-    tools: []
+    tools: [],
   };
 
   const { workflow } = defineWorkflow({
@@ -58,34 +86,34 @@ export function buildGraph(tools: ToolRegistry, save: (checkpoint: AgentWorkflow
       inputStep(),
       toolStep("baseline", "baseline"),
       agentStep("investigator", investigator, {
-        input: "{{nodes.baseline.content.summary}}"
+        input: "{{nodes.baseline.content.summary}}",
       }),
       agentStep("diagnostician", diagnostician, {
-        input: `Baseline Summary: {{nodes.baseline.content.summary}}\nInvestigator Analysis: {{nodes.investigator.content}}`
+        input: `Baseline Summary: {{nodes.baseline.content.summary}}\nInvestigator Analysis: {{nodes.investigator.content}}`,
       }),
       agentStep("repair", repair, {
-        input: `Diagnosis Summary: {{nodes.diagnostician.content}}\nRepair Strategy Requested via Event-Based Readiness`
+        input: `Diagnosis Summary: {{nodes.diagnostician.content}}\nRepair Strategy Requested via Event-Based Readiness`,
       }),
       toolStep("patch", "patch", {
-        arguments: { advice: "{{nodes.repair.content}}" }
+        arguments: { advice: "{{nodes.repair.content}}" },
       }),
       toolStep("checks", "checks"),
       agentStep("verifier", verifier, {
-        input: `Patch Content: {{nodes.patch.content.summary}}\nChecks Summary: {{nodes.checks.content.summary}}`
+        input: `Patch Content: {{nodes.patch.content.summary}}\nChecks Summary: {{nodes.checks.content.summary}}`,
       }),
       agentStep("reporter", reporter, {
-        input: `Diagnosis: {{nodes.diagnostician.content}}\nVerifier Results: {{nodes.verifier.content}}\nChecks Summary: {{nodes.checks.content.summary}}`
+        input: `Diagnosis: {{nodes.diagnostician.content}}\nVerifier Results: {{nodes.verifier.content}}\nChecks Summary: {{nodes.checks.content.summary}}`,
       }),
       toolStep("publish_local", "report", {
-        arguments: { note: "{{nodes.reporter.content}}" }
+        arguments: { note: "{{nodes.reporter.content}}" },
       }),
-      outputStep("final", { inputFrom: "nodes.publish_local.content" })
-    ]
+      outputStep("final", { inputFrom: "nodes.publish_local.content" }),
+    ],
   });
 
   const runtime = new OmegaRuntime({
     tools,
-    providers: new ProviderRegistry().register(model)
+    providers: new ProviderRegistry().register(model),
   });
 
   const runner = new AgentWorkflowRunner({
@@ -95,7 +123,7 @@ export function buildGraph(tools: ToolRegistry, save: (checkpoint: AgentWorkflow
       if (event.kind === "workflow.checkpointed" && event.checkpoint) {
         save(event.checkpoint, event.workflowRunId);
       }
-    }
+    },
   });
 
   return { runner, workflow };

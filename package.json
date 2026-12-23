@@ -13,7 +13,8 @@
     "check": "tsc --noEmit",
     "sonar": "sonar-scanner-npm",
     "coverage": "c8 --all --include \"src/*.ts\" --reporter=lcov --reporter=text npm test",
-    "crash": "node --test --test-isolation=none integration/crash.test.ts"
+    "crash": "node --test --test-isolation=none integration/crash.test.ts",
+    "coverage:crash": "c8 --clean=false --all --include \"src/*.ts\" --reporter=lcov --reporter=text npm run crash"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",

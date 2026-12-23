@@ -1,26 +1,39 @@
-import type { Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
-const html = readFileSync(new URL('./checkout.html',import.meta.url), 'utf8');
+const html = readFileSync(new URL("./checkout.html", import.meta.url), "utf8");
 
-export async function mount(page: Page, delay: number, broken: boolean, quantity: number): Promise<void> {
+export async function mount(
+  page: Page,
+  delay: number,
+  broken: boolean,
+  quantity: number,
+): Promise<void> {
   await page.setContent(html);
-  await page.evaluate(setup, {delay, broken, quantity});
+  await page.evaluate(setup, { delay, broken, quantity });
 }
 
-export function setup({delay, broken, quantity}: {delay:number,broken:boolean,quantity:number}):void {
-  const qty = document.querySelector<HTMLInputElement>('input#qty');
-  const pay = document.querySelector<HTMLButtonElement>('button#pay');
-  const total = document.querySelector<HTMLOutputElement>('output#total');
-  const receipt = document.querySelector<HTMLElement>('div#receipt');
+export function setup({
+  delay,
+  broken,
+  quantity,
+}: {
+  delay: number;
+  broken: boolean;
+  quantity: number;
+}): void {
+  const qty = document.querySelector<HTMLInputElement>("input#qty");
+  const pay = document.querySelector<HTMLButtonElement>("button#pay");
+  const total = document.querySelector<HTMLOutputElement>("output#total");
+  const receipt = document.querySelector<HTMLElement>("div#receipt");
 
   if (!qty || !pay || !total || !receipt) {
-    throw new Error('Required elements not found');
+    throw new Error("Required elements not found");
   }
 
   qty.value = quantity.toString();
 
-  pay.addEventListener('click', () => {
+  pay.addEventListener("click", () => {
     const input = qty;
 
     if (!input.checkValidity()) {
@@ -38,7 +51,9 @@ export function setup({delay, broken, quantity}: {delay:number,broken:boolean,qu
       const receiptTimestamp = performance.now();
       total.value = price.toString();
       receipt.hidden = false;
-      console.info(`Receipt generated at ${receiptTimestamp} for amount ${price}`);
+      console.info(
+        `Receipt generated at ${receiptTimestamp} for amount ${price}`,
+      );
     };
 
     if (delay === 0) {

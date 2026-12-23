@@ -1,5 +1,13 @@
-import { join } from 'node:path';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, renameSync, appendFileSync, truncateSync } from 'node:fs';
+import { join } from "node:path";
+import {
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  existsSync,
+  renameSync,
+  appendFileSync,
+  truncateSync,
+} from "node:fs";
 
 class Store {
   readonly dir: string;
@@ -12,7 +20,7 @@ class Store {
 
   private path(name: string): string {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) {
-      throw new Error('Invalid artifact name');
+      throw new Error("Invalid artifact name");
     }
     return join(this.dir, name);
   }
@@ -20,13 +28,13 @@ class Store {
   read<T>(name: string): T | undefined {
     const filePath = this.path(name);
     if (!existsSync(filePath)) return undefined;
-    return JSON.parse(readFileSync(filePath, 'utf8')) as T;
+    return JSON.parse(readFileSync(filePath, "utf8")) as T;
   }
 
   write(name: string, value: unknown): void {
     const filePath = this.path(name);
-    const tempFile = filePath + '.tmp';
-    writeFileSync(tempFile, JSON.stringify(value, null, 2), {flush: true});
+    const tempFile = filePath + ".tmp";
+    writeFileSync(tempFile, JSON.stringify(value, null, 2), { flush: true });
     renameSync(tempFile, filePath);
   }
 
@@ -39,13 +47,13 @@ class Store {
       at: timestamp,
     };
 
-    const eventsFile = join(this.dir, 'events.jsonl');
+    const eventsFile = join(this.dir, "events.jsonl");
     if (!this.recovered) {
       this.recoverTornLine(eventsFile);
       this.recovered = true;
     }
-    const line = JSON.stringify(record) + '\n';
-    appendFileSync(eventsFile, line, {flush: true});
+    const line = JSON.stringify(record) + "\n";
+    appendFileSync(eventsFile, line, { flush: true });
     process.stdout.write(line);
   }
 
@@ -55,29 +63,29 @@ class Store {
     const start = bytes.lastIndexOf(10) + 1;
     if (start === bytes.length) return;
     try {
-      JSON.parse(bytes.subarray(start).toString('utf8'));
+      JSON.parse(bytes.subarray(start).toString("utf8"));
     } catch {
       truncateSync(eventsFile, start);
       return;
     }
-    appendFileSync(eventsFile, '\n', {flush: true});
+    appendFileSync(eventsFile, "\n", { flush: true });
   }
 
   async once<T>(name: string, work: () => Promise<T>): Promise<T> {
-    const cacheFile = name + '.json';
+    const cacheFile = name + ".json";
     const result = this.read<T>(cacheFile);
     if (result !== undefined) {
-      this.event('reuse', { name });
+      this.event("reuse", { name });
       return result;
     }
-    this.event('start', { name });
+    this.event("start", { name });
     try {
       const completed = await work();
       this.write(cacheFile, completed);
-      this.event('done', { name });
+      this.event("done", { name });
       return completed;
     } catch (error) {
-      this.event('error', { name, error: String(error) });
+      this.event("error", { name, error: String(error) });
       throw error;
     }
   }
