@@ -8,7 +8,7 @@ Investigate an intermittent Playwright checkout, ask Tirion for a one-line repai
 
 ## The six-hour run
 
-[Watch the 2:53 demo](https://raw.githubusercontent.com/Bettymgt/FlakeShift/main/docs/FlakeShift.mp4) · [Script](docs/demo.md) · [QA handoff](evidence/shift/QA.md) · [Timestamped log](evidence/shift/events.jsonl) · [Audit](evidence/shift/audit.json)
+[Watch the 2:53 demo](https://raw.githubusercontent.com/Bettymgt/FlakeShift/main/docs/FlakeShift.mp4) · [Script](docs/demo.md) · [QA handoff](evidence/shift/QA.md) · [Timestamped log](runs/night-20261223/events.jsonl) · [Audit](evidence/shift/audit.json)
 
 On December 23, 2026, one Omega worker ran for **6 h 04 min 35 s**, from 07:25:52 to 13:30:27 UTC. It completed 69 investigations of the same checkout race. The guard held two proposals. Across the 67 accepted candidates, the same 402 inputs passed 201 times before the change and 402 times after. All 134 injected overcharges triggered the amount assertion.
 

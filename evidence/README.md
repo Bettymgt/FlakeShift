@@ -18,10 +18,11 @@ The three archives [1–23](shift/cycles-01-23.zip), [24–46](shift/cycles-24-4
 
 ## Check the downloaded evidence
 
-Start from a fresh clone without a pre-existing `runs/night-20261223` folder. Use Python 3.10 or later in the checkout root. The audit reads files only, runs without model access and exits with an error on inconsistent records.
+Start from a fresh clone. The [original run log](../runs/night-20261223/events.jsonl) is tracked at the path used by the worker. Compare it to the archived log before extracting the rest of the run. Use Python 3.10 or later in the checkout root. The audit reads files only, runs without model access and exits with an error on inconsistent records.
 
 ```bash
 (cd evidence/shift && sha256sum -c SHA256SUMS)
+cmp runs/night-20261223/events.jsonl evidence/shift/events.jsonl
 for archive in evidence/shift/cycles-*.zip; do unzip -nq "$archive"; done
 sha256sum -c runs/night-20261223/source.sha256
 python3 docs/audit.py runs/night-20261223 > runs/rechecked.json
