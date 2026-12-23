@@ -1,0 +1,186 @@
+```typescript
+import { join, dirname } from 'node:path';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { createWriteStream, createReadStream } from 'node:fs';
+import { createWrite } from 'node:stream';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+class Store {
+  private dir: string;
+  private lockFile: string;
+  private lockFileHandle: NodeJS.WriteStream | null = null;
+
+  constructor(dir: string) {
+    this.dir = dir;
+    this.lockFile = join(dir, '.lock');
+    this.ensureDir();
+  }
+
+  private ensureDir(): void {
+    mkdirSync(this.dir, { recursive: true });
+  }
+
+  private acquireLock(): void {
+    if (this.lockFileHandle) {
+      return;
+    }
+
+    try {
+      this.lockFileHandle = createWriteStream(this.lockFile);
+      this.lockFileHandle.write('LOCKED\n');
+    } catch (e) {
+      throw new Error('Failed to acquire lock');
+    }
+  }
+
+  private releaseLock(): void {
+    if (this.lockFileHandle) {
+      this.lockFileHandle.end();
+      this.lockFileHandle = null;
+    }
+  }
+
+  private readLockFile(): NodeJS.WriteStream | null {
+    if (existsSync(this.lockFile)) {
+      try {
+        const content = readFileSync(this.lockFile, 'utf8');
+        if (content.trim() === 'LOCKED') {
+          return createWriteStream(this.lockFile);
+        }
+      } catch (e) {
+        // Ignore read errors, we'll try to create a new lock
+      }
+    }
+    return null;
+  }
+
+  private read<T>(name: string): T | undefined {
+    if (name.startsWith('/') || name.startsWith('..')) {
+      throw new Error('Invalid path: absolute or relative paths not allowed');
+    }
+
+    const filePath = join(this.dir, name);
+    if (!existsSync(filePath)) {
+      return undefined;
+    }
+
+    try {
+      const content = readFileSync(filePath, 'utf8');
+      return JSON.parse(content) as T;
+    } catch (e) {
+      throw new Error('Failed to read file');
+    }
+  }
+
+  private write(name: string, value: unknown): void {
+    const filePath = join(this.dir, name);
+    const tempFile = filePath + '.tmp';
+
+    try {
+      writeFileSync(tempFile, JSON.stringify(value, null, 2));
+      renameSync(tempFile, filePath);
+    } catch (e) {
+      try {
+        rmSync(tempFile);
+      } catch (e) {
+        // Ignore cleanup errors
+      }
+      throw e;
+    }
+  }
+
+  private event(kind: string, detail: Record<string, unknown> = {}): void {
+    const timestamp = new Date().toISOString();
+    const record = {
+      pid: process.pid,
+      kind,
+      at: timestamp,
+      ...detail,
+    };
+
+    const eventsFile = join(this.dir, 'events.jsonl');
+    const tempFile = eventsFile + '.tmp';
+
+    try {
+      writeFileSync(tempFile, JSON.stringify(record) + '\n');
+      renameSync(tempFile, eventsFile);
+    } catch (e) {
+      try {
+        rmSync(tempFile);
+      } catch (e) {
+        // Ignore cleanup errors
+      }
+      throw e;
+    }
+  }
+
+  private recoverTornLine(): void {
+    const eventsFile = join(this.dir, 'events.jsonl');
+    if (!existsSync(eventsFile)) {
+      return;
+    }
+
+    try {
+      const content = readFileSync(eventsFile, 'utf8');
+      const lines = content.split('\n');
+      const lastLine = lines[lines.length - 1];
+
+      if (lastLine.trim() === '') {
+        return;
+      }
+
+      try {
+        JSON.parse(lastLine);
+        return;
+      } catch (e) {
+        // Line is torn, remove it
+        const newLines = lines.slice(0, -1);
+        const newContent = newLines.join('\n');
+        const tempFile = eventsFile + '.tmp';
+        writeFileSync(tempFile, newContent);
+        renameSync(tempFile, eventsFile);
+      }
+    } catch (e) {
+      // Ignore read errors
+    }
+  }
+
+  private once<T>(name: string, work: () => Promise<T>): Promise<T> {
+    return new Promise((resolve, reject) => {
+      const cacheFile = join(this.dir, name + '.json');
+      const eventKind = name === 'start' ? 'start' : 'done';
+
+      try {
+        if (existsSync(cacheFile)) {
+          this.event('reuse', { name });
+          const result = this.read<T>(name);
+          if (result !== undefined) {
+            resolve(result);
+            return;
+          }
+        }
+      } catch (e) {
+        // Ignore cache read errors
+      }
+
+      this.event(eventKind, { name });
+
+      work()
+        .then((result) => {
+          this.write(name, result);
+          this.event('done', { name });
+          resolve(result);
+        })
+        .catch((error) => {
+          this.event('error', { name, error: error.message });
+          reject(error);
+        });
+    });
+  }
+}
+
+export { Store };
+```

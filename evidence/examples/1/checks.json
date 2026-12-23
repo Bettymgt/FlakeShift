@@ -1,0 +1,205 @@
+{
+  "verified": true,
+  "after": [
+    {
+      "name": "after-0",
+      "delay": 0,
+      "quantity": 2,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-0.zip",
+      "events": [
+        "Payment attempt at 618.7999999998137",
+        "Receipt generated at 619 for amount 24"
+      ],
+      "elapsedMs": 898
+    },
+    {
+      "name": "after-1",
+      "delay": 300,
+      "quantity": 3,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-1.zip",
+      "events": [
+        "Payment attempt at 553.8999999994412",
+        "Receipt generated at 854.5999999996275 for amount 36"
+      ],
+      "elapsedMs": 1057
+    },
+    {
+      "name": "after-2",
+      "delay": 0,
+      "quantity": 4,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-2.zip",
+      "events": [
+        "Payment attempt at 323.40000000037253",
+        "Receipt generated at 323.70000000018626 for amount 48"
+      ],
+      "elapsedMs": 499
+    },
+    {
+      "name": "after-3",
+      "delay": 500,
+      "quantity": 5,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-3.zip",
+      "events": [
+        "Payment attempt at 393.5",
+        "Receipt generated at 894.2999999998137 for amount 60"
+      ],
+      "elapsedMs": 1373
+    },
+    {
+      "name": "after-4",
+      "delay": 0,
+      "quantity": 1,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-4.zip",
+      "events": [
+        "Payment attempt at 504.40000000037253",
+        "Receipt generated at 504.6000000005588 for amount 12"
+      ],
+      "elapsedMs": 756
+    },
+    {
+      "name": "after-5",
+      "delay": 700,
+      "quantity": 2,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-5.zip",
+      "events": [
+        "Payment attempt at 344.90000000037253",
+        "Receipt generated at 1045.9000000003725 for amount 24"
+      ],
+      "elapsedMs": 1285
+    },
+    {
+      "name": "after-6",
+      "delay": 180,
+      "quantity": 3,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-6.zip",
+      "events": [
+        "Payment attempt at 354.20000000018626",
+        "Receipt generated at 534.8000000007451 for amount 36"
+      ],
+      "elapsedMs": 823
+    },
+    {
+      "name": "after-7",
+      "delay": 380,
+      "quantity": 4,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-7.zip",
+      "events": [
+        "Payment attempt at 328.79999999981374",
+        "Receipt generated at 709.8999999994412 for amount 48"
+      ],
+      "elapsedMs": 1323
+    },
+    {
+      "name": "after-8",
+      "delay": 650,
+      "quantity": 5,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-8.zip",
+      "events": [
+        "Payment attempt at 370.3999999994412",
+        "Receipt generated at 1021.3999999994412 for amount 60"
+      ],
+      "elapsedMs": 1335
+    },
+    {
+      "name": "after-9",
+      "delay": 850,
+      "quantity": 1,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-9.zip",
+      "events": [
+        "Payment attempt at 388.20000000018626",
+        "Receipt generated at 1258.300000000745 for amount 12"
+      ],
+      "elapsedMs": 1549
+    },
+    {
+      "name": "after-10",
+      "delay": 137,
+      "quantity": 2,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "after-10.zip",
+      "events": [
+        "Payment attempt at 562.2999999998137",
+        "Receipt generated at 708.8999999994412 for amount 24"
+      ],
+      "elapsedMs": 1018
+    }
+  ],
+  "control": [
+    {
+      "name": "control-0",
+      "delay": 0,
+      "quantity": 2,
+      "broken": true,
+      "passed": false,
+      "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"24\"\nReceived: \"25\"",
+      "wrongAmount": true,
+      "trace": "control-0.zip",
+      "events": [
+        "Payment attempt at 547.7999999998137",
+        "Receipt generated at 548.1000000005588 for amount 25",
+        "Assertion failed at 601.1000000005588ms"
+      ],
+      "elapsedMs": 817
+    },
+    {
+      "name": "control-1",
+      "delay": 350,
+      "quantity": 3,
+      "broken": true,
+      "passed": false,
+      "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"36\"\nReceived: \"37\"",
+      "wrongAmount": true,
+      "trace": "control-1.zip",
+      "events": [
+        "Payment attempt at 506.40000000037253",
+        "Receipt generated at 858.7000000001863 for amount 37",
+        "Assertion failed at 902.7000000001863ms"
+      ],
+      "elapsedMs": 1063
+    }
+  ],
+  "summary": "verified=true, assertions intact, 11/11 passed after fix, 2/2 wrong totals detected"
+}

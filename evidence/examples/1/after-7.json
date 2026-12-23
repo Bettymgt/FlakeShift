@@ -1,0 +1,15 @@
+{
+  "name": "after-7",
+  "delay": 380,
+  "quantity": 4,
+  "broken": false,
+  "passed": true,
+  "error": "",
+  "wrongAmount": false,
+  "trace": "after-7.zip",
+  "events": [
+    "Payment attempt at 328.79999999981374",
+    "Receipt generated at 709.8999999994412 for amount 48"
+  ],
+  "elapsedMs": 1323
+}

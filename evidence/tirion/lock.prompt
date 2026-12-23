@@ -1,0 +1,3 @@
+Return only a TypeScript fenced block implementing exactly one exported async helper with import {DatabaseSync} from "node:sqlite" and import {join} from "node:path". No plan, no tools. 
+export async function locked(dir:string, task:()=>Promise<void>):Promise<void>
+Open const lock = new DatabaseSync(join(dir,"owner.sqlite")); use lock.exec("BEGIN EXCLUSIVE") to hold an exclusive SQLite file lock around await task(). If BEGIN fails, throw Error("Run already locked",{cause:error}). Always close the database in finally. No retry, no cleanup of files, never swallow exceptions.

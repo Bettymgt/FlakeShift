@@ -1,0 +1,111 @@
+```typescript
+import { chromium, type Page, type Browser } from '@playwright/test';
+import { mount } from './sample.ts';
+import type { Store } from './store.ts';
+import { join } from 'node:path';
+
+export type Trial = {
+  name: string;
+  delay: number;
+  quantity: number;
+  broken: boolean;
+  passed: boolean;
+  error: string;
+  trace: string;
+  events: string[];
+  elapsedMs: number;
+};
+
+export type Scenario = (page: Page, quantity: number) => Promise<void>;
+
+const DELAYS_BEFORE = [0, 300, 0, 500, 0, 700];
+const DELAYS_AFTER = [180, 380, 650, 850];
+const DELAYS_CONTROL = [0, 350];
+
+async function runTrial(
+  store: Store,
+  cycle: number,
+  phase: 'before' | 'after' | 'control',
+  scenario: Scenario,
+  index: number
+): Promise<Trial> {
+  const name = `${phase}-${index}`;
+  const quantity = Math.min(5, Math.max(1, (cycle + index) % 5 + 1));
+  const delay =
+    phase === 'control'
+      ? DELAYS_CONTROL[index % DELAYS_CONTROL.length]
+      : phase === 'before'
+        ? DELAYS_BEFORE[index % DELAYS_BEFORE.length]
+        : DELAYS_AFTER[index % DELAYS_AFTER.length];
+
+  const executablePath = process.env.CHROMIUM_PATH;
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath,
+  });
+
+  const context = await browser.newContext();
+  const page = await context.newPage();
+
+  const events: string[] = [];
+  let tracePath = '';
+  let trace: any = null;
+
+  try {
+    trace = await page.tracing.start({ snapshots: true, screenshots: false });
+    await page.on('console', (msg) => {
+      events.push(msg.text());
+    });
+
+    await mount(page, delay, false, quantity);
+    await scenario(page, quantity);
+
+    await page.waitForSelector('#receipt', { timeout: 10000 });
+
+    tracePath = await join(store.dir, `${name}.zip`);
+    await trace.stop({ path: tracePath });
+  } catch (err) {
+    const error = err as { matcherResult?: any };
+    if (error.matcherResult) {
+      events.push(`Assertion failed at ${browser.performance.now()}`);
+    }
+    throw err;
+  } finally {
+    await trace?.stop({ path: tracePath });
+    await browser.close();
+  }
+
+  return {
+    name,
+    delay,
+    quantity,
+    broken: phase === 'control',
+    passed: !error.matcherResult,
+    error: error.matcherResult?.message || '',
+    trace: tracePath,
+    events,
+    elapsedMs: 0,
+  };
+}
+
+export async function trials(
+  store: Store,
+  cycle: number,
+  phase: 'before' | 'after' | 'control',
+  scenario: Scenario
+): Promise<Trial[]> {
+  const trials: Trial[] = [];
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    for (let i = 0; i < 10; i++) {
+      const trial = await runTrial(store, cycle, phase, scenario, i);
+      trials.push(trial);
+    }
+  } finally {
+    await browser.close();
+  }
+
+  return trials;
+}
+```

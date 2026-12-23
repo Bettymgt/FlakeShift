@@ -1,0 +1,10 @@
+todo_write
+- [ ] Create src/store.ts with Store class
+- [ ] Verify syntax and typecheck
+- [ ] Commit changes
+
+<todo_write>
+- [ ] Create src/store.ts with Store class
+- [ ] Verify syntax and typecheck
+- [ ] Commit changes
+</todo_write>

@@ -1,0 +1,152 @@
+```typescript
+import { Store } from './store';
+import { Trial, trials } from './trials';
+import { checkout } from './checkout';
+import { repair, guard, writeReport } from './repair';
+
+export function createTools(store: Store, cycle: number) {
+  const tools = new ToolRegistry();
+
+  tools.register(
+    tool({
+      name: 'baseline',
+      description: 'Run baseline trials against current checkout',
+      inputSchema: {},
+      execute: async () => {
+        const checkoutResult = await checkout(store.dir);
+        const trialsResult = trials(store, cycle, 'baseline', checkoutResult);
+        const summary = summary(trialsResult);
+        const mixed = hasMixed(trialsResult);
+        const before = getBefore(trialsResult);
+        return { summary, mixed, before };
+      },
+    })
+  );
+
+  tools.register(
+    tool({
+      name: 'patch',
+      description: 'Apply repair advice and validate',
+      inputSchema: { advice: 'string' },
+      execute: async ({ advice }) => {
+        const baselineResult = await tools.get('baseline').execute();
+        if (!baselineResult.mixed) {
+          return { accepted: false, summary: 'No mixed state to patch' };
+        }
+        const repairResult = await repair(store, advice);
+        if (repairResult.accepted) {
+          await writePatchFile(store.dir, repairResult.summary);
+        }
+        return repairResult;
+      },
+    })
+  );
+
+  tools.register(
+    tool({
+      name: 'checks',
+      description: 'Validate patch against guard and run trials',
+      inputSchema: {},
+      execute: async () => {
+        const patchResult = await readPatchFile(store.dir);
+        if (!patchResult.accepted) {
+          return { summary: 'No patch to validate', verified: false, after: [], control: false };
+        }
+        const guardResult = guard(patchResult.original, patchResult.proposed);
+        if (!guardResult.verified) {
+          return { summary: 'Guard failed', verified: false, after: [], control: false };
+        }
+        const trialsResult = trials(store, cycle, 'patch', patchResult.proposed);
+        const after = getAfter(trialsResult);
+        const control = verifyControls(trialsResult);
+        return { summary: 'Checks complete', verified: guardResult.verified && control, after, control };
+      },
+    })
+  );
+
+  tools.register(
+    tool({
+      name: 'report',
+      description: 'Generate final report with note',
+      inputSchema: { note: 'string' },
+      execute: async ({ note }) => {
+        const baselineResult = await tools.get('baseline').execute();
+        const checksResult = await tools.get('checks').execute();
+        const reportResult = await writeReport(
+          store,
+          cycle,
+          baselineResult.before,
+          checksResult.after,
+          checksResult.control,
+          checksResult.verified,
+          note
+        );
+        return { summary: reportResult.summary, verified: checksResult.verified };
+      },
+    })
+  );
+
+  return tools;
+}
+
+function summary(trials: Trial[]) {
+  const total = trials.length;
+  const passed = trials.filter((t) => t.passed).length;
+  const failed = trials.filter((t) => !t.passed).length;
+  return { total, passed, failed };
+}
+
+function hasMixed(trials: Trial[]) {
+  return trials.some((t) => t.passed) && trials.some((t) => !t.passed);
+}
+
+function getBefore(trials: Trial[]) {
+  const events = trials
+    .filter((t) => t.passed)
+    .map((t) => t.events.join(' '))
+    .join('\n');
+  const pay = events.match(/Pay.*?#(\d+)/)?.[1];
+  const receipt = events.match(/receipt.*?#(\d+)/)?.[1];
+  return { pay, receipt };
+}
+
+function getAfter(trials: Trial[]) {
+  const events = trials
+    .filter((t) => t.passed)
+    .map((t) => t.events.join(' '))
+    .join('\n');
+  const pay = events.match(/Pay.*?#(\d+)/)?.[1];
+  const receipt = events.match(/receipt.*?#(\d+)/)?.[1];
+  return { pay, receipt };
+}
+
+function verifyControls(trials: Trial[]) {
+  const control = trials.some((t) => t.broken);
+  return control;
+}
+
+async function writePatchFile(dir: string, summary: string) {
+  const file = dir + '/candidate.ts';
+  await writeFileSync(file, summary);
+}
+
+async function readPatchFile(dir: string) {
+  const file = dir + '/candidate.ts';
+  const content = await readFile(file);
+  return { original: content, proposed: content };
+}
+
+async function writeReport(
+  store: Store,
+  cycle: number,
+  before: any,
+  after: any,
+  control: boolean,
+  verified: boolean,
+  note: string
+) {
+  const report = `Report: Cycle ${cycle}\nBefore: ${JSON.stringify(before)}\nAfter: ${JSON.stringify(after)}\nControl: ${control}\nVerified: ${verified}\nNote: ${note}`;
+  await writeFileSync(store.dir + '/report.txt', report);
+  return { summary: report, verified };
+}
+```

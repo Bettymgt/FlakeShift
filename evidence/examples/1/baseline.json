@@ -1,0 +1,99 @@
+{
+  "before": [
+    {
+      "name": "before-0",
+      "delay": 0,
+      "quantity": 2,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "before-0.zip",
+      "events": [
+        "Payment attempt at 538.9000000003725",
+        "Receipt generated at 539.0999999996275 for amount 24"
+      ],
+      "elapsedMs": 821
+    },
+    {
+      "name": "before-1",
+      "delay": 300,
+      "quantity": 3,
+      "broken": false,
+      "passed": false,
+      "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"36\"\nReceived: \"\"",
+      "wrongAmount": false,
+      "trace": "before-1.zip",
+      "events": [
+        "Payment attempt at 397.59999999962747",
+        "Assertion failed at 427.3999999994412ms",
+        "Receipt generated at 698.7999999998137 for amount 36"
+      ],
+      "elapsedMs": 821
+    },
+    {
+      "name": "before-2",
+      "delay": 0,
+      "quantity": 4,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "before-2.zip",
+      "events": [
+        "Payment attempt at 327.40000000037253",
+        "Receipt generated at 327.6000000005588 for amount 48"
+      ],
+      "elapsedMs": 492
+    },
+    {
+      "name": "before-3",
+      "delay": 500,
+      "quantity": 5,
+      "broken": false,
+      "passed": false,
+      "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"60\"\nReceived: \"\"",
+      "wrongAmount": false,
+      "trace": "before-3.zip",
+      "events": [
+        "Payment attempt at 456.90000000037253",
+        "Assertion failed at 493.29999999981374ms",
+        "Receipt generated at 957.7999999998137 for amount 60"
+      ],
+      "elapsedMs": 1403
+    },
+    {
+      "name": "before-4",
+      "delay": 0,
+      "quantity": 1,
+      "broken": false,
+      "passed": true,
+      "error": "",
+      "wrongAmount": false,
+      "trace": "before-4.zip",
+      "events": [
+        "Payment attempt at 350.40000000037253",
+        "Receipt generated at 350.70000000018626 for amount 12"
+      ],
+      "elapsedMs": 526
+    },
+    {
+      "name": "before-5",
+      "delay": 700,
+      "quantity": 2,
+      "broken": false,
+      "passed": false,
+      "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"24\"\nReceived: \"\"",
+      "wrongAmount": false,
+      "trace": "before-5.zip",
+      "events": [
+        "Payment attempt at 320.29999999981374",
+        "Assertion failed at 363.79999999981374ms",
+        "Receipt generated at 1021.2000000001863 for amount 24"
+      ],
+      "elapsedMs": 1274
+    }
+  ],
+  "mixed": true,
+  "summary": "mixed=true, 3 of 6 passed.\nPay then immediate #total text read without waiting for #receipt (browser clock in ms). Empty text is an immediate value mismatch, not a timeout.\nPassing trace: before-0.zip\nPassing events: Payment attempt at 538.9000000003725, Receipt generated at 539.0999999996275 for amount 24\nFailing trace: before-1.zip\nFailing events: Payment attempt at 397.59999999962747, Assertion failed at 427.3999999994412ms, Receipt generated at 698.7999999998137 for amount 36\nFailing error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"36\"\nReceived: \"\"\n"
+}

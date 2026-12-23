@@ -1,0 +1,44 @@
+```typescript
+export function setup({delay, broken, quantity}: {delay:number,broken:boolean,quantity:number}):void {
+  const qty = document.querySelector<HTMLInputElement>('input#qty');
+  const pay = document.querySelector<HTMLButtonElement>('button#pay');
+  const total = document.querySelector<HTMLInputElement>('input#total');
+  const receipt = document.querySelector<HTMLElement>('div#receipt');
+
+  if (!qty || !pay || !total || !receipt) {
+    throw new Error('Required elements not found');
+  }
+
+  qty.value = quantity.toString();
+
+  pay.addEventListener('click', () => {
+    const input = document.querySelector<HTMLInputElement>('input#qty');
+    if (!input) return;
+
+    if (!input.checkValidity()) {
+      input.reportValidity();
+      pay.disabled = true;
+      return;
+    }
+
+    pay.disabled = true;
+    const timestamp = performance.now();
+    console.info(`Payment attempt at ${timestamp}`);
+
+    const price = Number(input.value) * 12 + (broken ? 1 : 0);
+
+    const finish = () => {
+      const receiptTimestamp = performance.now();
+      total.value = price.toString();
+      receipt.hidden = false;
+      console.info(`Receipt generated at ${receiptTimestamp} for amount ${price}`);
+    };
+
+    if (delay === 0) {
+      finish();
+    } else {
+      setTimeout(finish, delay);
+    }
+  });
+}
+```

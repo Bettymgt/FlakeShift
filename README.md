@@ -2,6 +2,8 @@
 
 Investigate an intermittent Playwright checkout, ask Tirion for a one-line repair, then try to break that repair before a human reviews it. Everything runs on one machine. No process commits a fix or sends the report anywhere.
 
+[Verified repair](evidence/examples/1/QA.md) · [Rejected proposal](evidence/examples/24/QA.md) · [Tirion sessions](docs/build.md) · [Recovery proof](evidence/crash/recovery.json)
+
 ## What fails
 
 Night Roastery is an original sample checkout. A bag costs €12. When the receipt is already available, clicking Pay fills the total immediately. Otherwise the application completes the payment asynchronously. The same test reads the total immediately after the click. It can read an empty string while the transaction is still pending.

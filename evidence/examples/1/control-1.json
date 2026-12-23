@@ -1,0 +1,16 @@
+{
+  "name": "control-1",
+  "delay": 350,
+  "quantity": 3,
+  "broken": true,
+  "passed": false,
+  "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"36\"\nReceived: \"37\"",
+  "wrongAmount": true,
+  "trace": "control-1.zip",
+  "events": [
+    "Payment attempt at 506.40000000037253",
+    "Receipt generated at 858.7000000001863 for amount 37",
+    "Assertion failed at 902.7000000001863ms"
+  ],
+  "elapsedMs": 1063
+}

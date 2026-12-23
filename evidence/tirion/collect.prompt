@@ -1,0 +1,4 @@
+Answer in one typescript block. Only one async function, no tools, no imports:
+async function investigate(store:Store,cycle:number)
+First const before = await trials(store,cycle,"before",checkout); // Trial[].
+const mixed = hasMixed(before); existing helper. Find first passed Trial and first failed Trial in before using passed:boolean. Return {before,mixed,summary} where summary is a template string including observed pass and fail counts, mixed flag, "Pay then immediate #total text read before receipt wait", example passing and failing trace filenames from trace:string and each example's console browser clock timestamps contained in events:string[] joined with comma, and first failure error string. Handle undefined safely. No other functions.

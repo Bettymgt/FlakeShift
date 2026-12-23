@@ -1,0 +1,19 @@
+```typescript
+async function shift(root:Store, overnight:boolean):Promise<void> {
+    const start = performance.now();
+    const cursor = root.read<{cycle:number,done:boolean}>("cursor.json");
+    if (cursor?.done) return;
+    const cycle = cursor?.cycle ?? 1;
+    root.event("boot",{cycle,overnight});
+    let done = false;
+    do {
+        await runCycle(root.dir+"/"+cycle,cycle);
+        const elapsedMs = performance.now() - start;
+        root.event("cycle_complete",{cycle,elapsedMs});
+        done = !overnight || elapsedMs >= 6 * 60 * 60 * 1000;
+        cycle++;
+        root.write("cursor.json",{cycle,done});
+    } while (!done);
+    root.event("end",{elapsedMs:performance.now() - start});
+}
+```

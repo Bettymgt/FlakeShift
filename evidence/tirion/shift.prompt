@@ -1,0 +1,5 @@
+Respond only with a fenced typescript block implementing exactly one function. No plan, no tools. No imports.
+async function shift(root:Store, overnight:boolean):Promise<void>
+- Record start=performance.now(); read const cursor=root.read<{cycle:number,done:boolean}>("cursor.json"). If cursor?.done return; otherwise use cursor?.cycle ?? 1 as cycle.
+- root.event("boot",{cycle,overnight})
+- do-while loop: await runCycle(root.dir+"/"+cycle,cycle); measure elapsedMs from start with performance.now(); root.event("cycle_complete",{cycle,elapsedMs}); done is true if not overnight or elapsedMs at least six hours. Increment cycle and atomically save root.write("cursor.json",{cycle,done}); loop until done, never sleep. Finally root.event("end",{elapsedMs:performance.now()-start}). Implement only this function. Do not define Store or runCycle.

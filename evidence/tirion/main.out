@@ -1,0 +1,140 @@
+todo_write
+- [ ] Create `src/main.ts` with full implementation per spec
+- [ ] Verify syntax and structure
+- [ ] Commit changes
+
+```typescript
+import { AgentWorkflowCheckpoint } from "@future-agi/omega-core";
+import { Store, read, write, event } from "./store";
+import { buildGraph, ToolRegistry } from "./graph";
+import { createTools } from "./tools";
+
+interface RunConfig {
+  id: string;
+  shift: boolean;
+}
+
+const ID_REGEX = /^[a-z0-9-]{1,40}$/;
+
+function validateID(id: string): boolean {
+  return ID_REGEX.test(id);
+}
+
+async function ensureRunDir(config: RunConfig): Promise<string> {
+  const rootDir = "runs";
+  const runDir = `${rootDir}/${config.id}`;
+  
+  try {
+    await import("fs/promises").then(fs => fs.mkdir(runDir, { recursive: true }));
+  } catch (e) {
+    if (e instanceof Error && e.code === "EEXIST") {
+      throw new Error(`Run directory already exists: ${runDir}`);
+    }
+    throw e;
+  }
+  
+  return runDir;
+}
+
+async function acquireLock(runDir: string): Promise<void> {
+  const lockFile = `${runDir}/.lock`;
+  try {
+    await import("fs/promises").then(fs => fs.writeFile(lockFile, "locked"));
+  } catch (e) {
+    if (e instanceof Error && e.code === "EEXIST") {
+      throw new Error("Another process is running this shift");
+    }
+    throw e;
+  }
+}
+
+async function releaseLock(runDir: string): Promise<void> {
+  const lockFile = `${runDir}/.lock`;
+  try {
+    await import("fs/promises").then(fs => fs.unlink(lockFile));
+  } catch (e) {
+    // Ignore if lock file doesn't exist
+  }
+}
+
+async function loadCheckpoint(runDir: string): Promise<AgentWorkflowCheckpoint | null> {
+  const checkpointFile = `${runDir}/checkpoint.json`;
+  try {
+    const content = await import("fs/promises").then(fs => fs.readFile(checkpointFile, "utf8"));
+    return JSON.parse(content);
+  } catch (e) {
+    if (e instanceof Error && e.code === "ENOENT") {
+      return null;
+    }
+    throw e;
+  }
+}
+
+async function saveCheckpoint(runDir: string, checkpoint: AgentWorkflowCheckpoint): Promise<void> {
+  const checkpointFile = `${runDir}/checkpoint.json`;
+  await import("fs/promises").then(fs => fs.writeFile(checkpointFile, JSON.stringify(checkpoint, null, 2), "utf8"));
+}
+
+async function runCycle(runDir: string, cycleNumber: number, config: RunConfig): Promise<void> {
+  const store = new Store(runDir);
+  
+  const checkpoint = await loadCheckpoint(runDir);
+  
+  if (checkpoint) {
+    event("resume", { next: checkpoint.nextNodeIds });
+    await store.runner?.resume(store.workflow, { input: checkpoint.state.input }, { checkpoint });
+  } else {
+    event("boot", { cycle: cycleNumber });
+    await store.runner?.run(store.workflow, { input: { cycle: cycleNumber } });
+  }
+  
+  const result = await store.runner?.result;
+  
+  if (result.status === "succeeded") {
+    const elapsedMs = performance.now() - (config.shift ? 0 : Date.now());
+    
+    if (config.shift) {
+      event("cycle_complete", { cycle: cycleNumber, elapsedMs });
+    } else {
+      event("end", { cycle: cycleNumber, elapsedMs });
+    }
+  } else {
+    console.error(`Cycle ${cycleNumber} failed:`, result.error);
+    throw new Error(`Cycle ${cycleNumber} failed: ${result.error}`);
+  }
+}
+
+async function main(config: RunConfig): Promise<void> {
+  if (!validateID(config.id)) {
+    throw new Error(`Invalid ID: ${config.id} (must be lowercase alphanumeric with dashes, 1-40 chars)`);
+  }
+  
+  const runDir = await ensureRunDir(config);
+  await acquireLock(runDir);
+  
+  try {
+    const cycleNumber = parseInt(await import("fs/promises").then(fs => fs.readFile(`${runDir}/cursor.json`, "utf8")), 10);
+    
+    const tools = createTools(store, cycleNumber);
+    const { runner, workflow } = buildGraph(tools, (checkpoint, runId) => {
+      saveCheckpoint(runDir, checkpoint);
+      event("checkpoint", { runId, phase: checkpoint.phase, step: checkpoint.superstep, completed: checkpoint.completedNodeIds, next: checkpoint.nextNodeIds });
+    });
+    
+    await runCycle(runDir, cycleNumber, config);
+  } finally {
+    releaseLock(runDir);
+  }
+}
+
+const args = process.argv.slice(2);
+const shift = args.includes("--shift");
+const id = args.find(arg => !arg.startsWith("-")) || "default-shift";
+
+const config: RunConfig = { id, shift };
+
+main(config).catch(err => {
+  console.error(err);
+  process.exit(1);
+});
+```

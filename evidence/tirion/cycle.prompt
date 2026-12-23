@@ -1,0 +1,7 @@
+Answer in one fenced typescript block. No todos, no tool calls. Implement only this function using an existing interface. No imports or CLI. 
+async function runCycle(dir: string, cycle: number): Promise<void> {
+  const store = new Store(dir);
+  const checkpoint = store.read<AgentWorkflowCheckpoint>("checkpoint.json");
+  // finish this function
+}
+If checkpoint?.phase === "finished" return immediately. Construct const {runner,workflow} = buildGraph(createTools(store, cycle), (cp, runId) => { ... }) where this sync callback stores the full cp via store.write("checkpoint.json",cp) then store.event("checkpoint",{runId,phase:cp.phase,step:cp.superstep,completed:cp.completedNodeIds,next:cp.nextNodeIds}). When checkpoint present log store.event("resume",{next:checkpoint.nextNodeIds}). Then assign const result using ternary: when checkpoint present await runner.resume(workflow,{input:checkpoint.state["input"]},{checkpoint}), otherwise await runner.run(workflow,{input:{cycle}}). Throw Error if result.status is not "succeeded". Only this function.

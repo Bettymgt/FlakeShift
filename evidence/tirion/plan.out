@@ -1,0 +1,11 @@
+<todo_write>
+- [ ] Design FlakeShift architecture (180 words, no code)
+- [ ] Implement race condition reproduction in browser app
+- [ ] Integrate Omega agentStep calls with Qwen
+- [ ] Create negative control and checkpoint system
+- [ ] Run 6-hour campaign with evidence collection
+</todo_write>
+
+**FlakeShift Architecture Plan**
+
+FlakeShift orchestrates a deterministic race condition investigation cycle for a local browser app. The system spawns a controlled race scenario by manipulating browser timing or network simulation to expose flaky test failures. Each Omega agentStep call (5 total) executes sequentially with Qwen3.5-4b analyzing test logs, identifying failure patterns, and proposing targeted fixes. The architecture maintains a negative control baseline to distinguish true flakes from transient noise. Checkpoints record state after each agentStep, enabling uninterrupted 6-hour campaigns. Evidence collection captures timing metrics, failure correlations, and repair validation. The system preserves test assertions, skips, retries, and timeouts while isolating the race condition mechanism. All operations run locally without network access, ensuring deterministic behavior across the campaign duration.

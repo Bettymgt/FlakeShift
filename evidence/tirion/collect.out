@@ -1,0 +1,24 @@
+```typescript
+async function investigate(store:Store,cycle:number) {
+  const before = await trials(store,cycle,"before",checkout);
+  const mixed = hasMixed(before);
+  let summary = "";
+  if (mixed) {
+    const passedTrial = before.find(t => t.passed === true);
+    const failedTrial = before.find(t => t.passed === false);
+    if (passedTrial && failedTrial) {
+      summary = `
+Pay then immediate #${passedTrial.textReadBeforeReceiptWait}
+Passing trace: ${passedTrial.trace}
+Passing events: ${passedTrial.events.join(", ")}
+Passing clock: ${passedTrial.events[0].consoleBrowserClock}
+Failing trace: ${failedTrial.trace}
+Failing events: ${failedTrial.events.join(", ")}
+Failing clock: ${failedTrial.events[0].consoleBrowserClock}
+Failing error: ${failedTrial.events[0].error}
+`;
+    }
+  }
+  return { before, mixed, summary };
+}
+```

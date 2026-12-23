@@ -1,0 +1,3 @@
+tirion: Offline mode is active (TIRION_OFFLINE=1): only loopback model-runtime connections are permitted; external providers, catalogs, telemetry, updates, web, MCP, hooks, browser, and computer control are blocked.
+tirion: session sess_881e036bc3640cc3
+tirion: completed in 8m 41s, no tool calls, qwen3.5-4b, 4,965 input and 274 output tokens, $0.00, session sess_881e036bc3640cc3

@@ -1,0 +1,11 @@
+--- src/checkout.ts
++++ runs/night-20261223/1/candidate.ts
+@@ -4,7 +4,7 @@
+   await page.fill('#qty', String(quantity));
+   await expect(page.locator('#qty')).toHaveValue(String(quantity));
+   await page.getByRole('button', { name: 'Pay' }).click();
+-  // SYNC_POINT
++  await page.locator('#receipt').waitFor();
+   expect(await page.locator('#total').textContent()).toBe(String(12 * quantity));
+   await expect(page.getByRole('button', { name: 'Pay' })).toBeDisabled();
+ }

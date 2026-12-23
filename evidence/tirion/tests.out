@@ -1,0 +1,158 @@
+```typescript
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { guard } from '../src/repair.ts';
+import { Store } from '../src/store.ts';
+import { tmpdir } from 'node:os';
+import { mkdtempSync } from 'node:fs';
+import { join } from 'node:path';
+
+const tmpDir = join(tmpdir(), 'flakeshift-test');
+
+test('guard permits only substituting marker with await page.locator("#receipt").waitFor({ state: "visible" })', () => {
+  const original = {
+    code: 'const x = 1;',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'const x = 1;\nawait page.locator("#receipt").waitFor({ state: "visible" });',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, true);
+});
+
+test('guard rejects unchanged no repair', () => {
+  const original = {
+    code: 'const x = 1;',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'const x = 1;',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('guard rejects removed assertion', () => {
+  const original = {
+    code: 'const x = 1;\nassert.ok(true);',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'const x = 1;',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('guard rejects test.skip', () => {
+  const original = {
+    code: 'test.skip(() => {});',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'test(() => {});',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('guard rejects extra sleep', () => {
+  const original = {
+    code: 'await new Promise(r => setTimeout(r, 100));',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'await new Promise(r => setTimeout(r, 200));',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('guard rejects timeout inflation', () => {
+  const original = {
+    code: 'setTimeout(() => {}, 5000);',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'setTimeout(() => {}, 10000);',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('guard rejects sneaky comments', () => {
+  const original = {
+    code: '// do something\nconst x = 1;',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: '// do something else\nconst x = 1;',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('guard rejects altered expected value', () => {
+  const original = {
+    code: 'const x = 1;',
+    marker: '// SYNC_POINT',
+    proposed: {
+      code: 'const x = 2;',
+    },
+  };
+  const result = guard(original, original.proposed);
+  assert.strictEqual(result, false);
+});
+
+test('Store once caches result including false across fresh instances', () => {
+  const dir = mkdtempSync(join(tmpDir, 'store-test-'));
+  const store = new Store(dir);
+  const key = 'test-key';
+  const value = false;
+
+  store.once(key, async () => {
+    return value;
+  });
+
+  const instance1 = new Store(dir);
+  const instance2 = new Store(dir);
+
+  assert.strictEqual(instance1.read(key), value);
+  assert.strictEqual(instance2.read(key), value);
+});
+
+test('Store once retries after thrown failure', () => {
+  const dir = mkdtempSync(join(tmpDir, 'store-test-'));
+  const store = new Store(dir);
+  const key = 'test-key-fail';
+
+  let callCount = 0;
+  store.once(key, async () => {
+    callCount++;
+    throw new Error('Simulated failure');
+  });
+
+  const instance1 = new Store(dir);
+  const instance2 = new Store(dir);
+
+  assert.throws(() => instance1.read(key), /Simulated failure/);
+  assert.throws(() => instance2.read(key), /Simulated failure/);
+  assert.strictEqual(callCount, 2);
+});
+
+test('Store read rejects path traversal', () => {
+  const dir = mkdtempSync(join(tmpDir, 'store-test-'));
+  const store = new Store(dir);
+  const key = 'test-key';
+
+  store.once(key, async () => {
+    return 'value';
+  });
+
+  const instance = new Store(dir);
+  const maliciousKey = '../etc/passwd';
+
+  assert.throws(() => instance.read(maliciousKey), /path traversal/);
+});
+```

@@ -1,0 +1,16 @@
+{
+  "name": "before-1",
+  "delay": 300,
+  "quantity": 3,
+  "broken": false,
+  "passed": false,
+  "error": "expect(received).toBe(expected) // Object.is equality\n\nExpected: \"36\"\nReceived: \"\"",
+  "wrongAmount": false,
+  "trace": "before-1.zip",
+  "events": [
+    "Payment attempt at 397.59999999962747",
+    "Assertion failed at 427.3999999994412ms",
+    "Receipt generated at 698.7999999998137 for amount 36"
+  ],
+  "elapsedMs": 821
+}

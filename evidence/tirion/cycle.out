@@ -1,0 +1,24 @@
+```typescript
+async function runCycle(dir: string, cycle: number): Promise<void> {
+  const store = new Store(dir);
+  const checkpoint = store.read<AgentWorkflowCheckpoint>("checkpoint.json");
+  
+  if (checkpoint?.phase === "finished") return;
+  
+  const {runner, workflow} = buildGraph(createTools(store, cycle), (cp, runId) => {
+    store.write("checkpoint.json", cp);
+    store.event("checkpoint", {runId, phase: cp.phase, step: cp.superstep, completed: cp.completedNodeIds, next: cp.nextNodeIds});
+  });
+  
+  if (checkpoint) {
+    console.log(store.event("resume", {next: checkpoint.nextNodeIds}));
+    const result = await runner.resume(workflow, {input: checkpoint.state["input"]}, {checkpoint});
+  } else {
+    const result = await runner.run(workflow, {input: {cycle}});
+  }
+  
+  if (result.status !== "succeeded") {
+    throw new Error(`Cycle failed with status: ${result.status}`);
+  }
+}
+```

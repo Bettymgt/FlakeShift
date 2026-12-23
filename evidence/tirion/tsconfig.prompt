@@ -1,0 +1,1 @@
+Return only a complete tsconfig.json as JSON, no markdown. Node 24 native type stripping, ESM, TS 7, strict, NodeNext, ES2023 with DOM library, node types, allowImportingTsExtensions, skipLibCheck, noEmit, erasableSyntaxOnly. Include src/**/*.ts and test/**/*.ts.

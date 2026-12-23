@@ -1,0 +1,5 @@
+tirion: Offline mode is active (TIRION_OFFLINE=1): only loopback model-runtime connections are permitted; external providers, catalogs, telemetry, updates, web, MCP, hooks, browser, and computer control are blocked.
+tirion: session sess_044594a74476f367
+tool: repo_map
+tool: repo_map, denied: `repo_map` is denied for this run by the `--deny-tool` / `denyTools` pattern "*". Run restrictions are fixed before the run starts and cannot be widened from inside it: use the tools you have, or report what is blocked and why it is needed.
+tirion: completed in 3m 52s, 1 tool call denied, qwen3.5-4b, 4,453 input and 233 output tokens, $0.00, session sess_044594a74476f367

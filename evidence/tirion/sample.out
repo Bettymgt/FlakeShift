@@ -1,0 +1,36 @@
+```typescript
+import type { Page } from '@playwright/test';
+
+async function mount(page: Page, delay: number, broken: boolean, quantity: number): Promise<void> {
+  if (delay === 0) {
+    await page.evaluate(async () => {
+      const qty = await page.$eval('#qty', el => parseInt(el.value || '1', 10));
+      const now = performance.now();
+      const total = (qty * 12) + (broken ? 1 : 0);
+      await page.evaluate((qty, total) => {
+        document.querySelector('#qty')?.setAttribute('disabled', '');
+        document.querySelector('#total')?.textContent = String(total);
+        document.querySelector('#receipt')?.style.display = 'block';
+        console.info(`Pay at ${now.toFixed(2)}ms. Total: ${total}€`);
+      }, qty, total);
+    });
+  } else {
+    await new Promise<void>(resolve => setTimeout(() => {
+      page.evaluate(async () => {
+        const qty = await page.$eval('#qty', el => parseInt(el.value || '1', 10));
+        const now = performance.now();
+        const total = (qty * 12) + (broken ? 1 : 0);
+        await page.evaluate((qty, total) => {
+          document.querySelector('#qty')?.setAttribute('disabled', '');
+          document.querySelector('#total')?.textContent = String(total);
+          document.querySelector('#receipt')?.style.display = 'block';
+          console.info(`Pay at ${now.toFixed(2)}ms. Total: ${total}€`);
+        }, qty, total);
+      });
+      resolve();
+    }, delay));
+  }
+}
+
+export { mount };
+```

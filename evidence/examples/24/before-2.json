@@ -1,0 +1,15 @@
+{
+  "name": "before-2",
+  "delay": 0,
+  "quantity": 2,
+  "broken": false,
+  "passed": true,
+  "error": "",
+  "wrongAmount": false,
+  "trace": "before-2.zip",
+  "events": [
+    "Payment attempt at 366.30000000074506",
+    "Receipt generated at 367.69999999925494 for amount 24"
+  ],
+  "elapsedMs": 492
+}

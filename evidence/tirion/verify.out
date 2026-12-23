@@ -1,0 +1,22 @@
+```typescript
+async function verify(store:Store,cycle:number) {
+    const patch = store.read<{accepted:boolean}>("patch.json");
+    if (!patch?.accepted) {
+        const path = join(store.dir,"candidate.ts");
+        throw new Error(`Guard failed: ${path}`);
+    }
+    const {checkout}=await import(pathToFileURL(path).href);
+    const after=await trials(store,cycle,"after",checkout);
+    const control=await trials(store,cycle,"control",checkout);
+    const afterPasses = after.filter(a => a.passed);
+    const controlFailures = control.filter(c => !c.passed && c.wrongAmount);
+    const verified = afterPasses.length === 11 && controlFailures.length === 2 && 
+                     controlFailures[0].wrongAmount === 11 && controlFailures[1].wrongAmount === 2;
+    return {
+        verified,
+        after,
+        control,
+        summary: `verified=${verified}, intact assertions=${afterPasses.length}, actual counts=${afterPasses.length} after, ${controlFailures.length} control failures, wrong amounts=${controlFailures.map(c => c.wrongAmount).join(", ")}`
+    };
+}
+```

@@ -1,0 +1,4 @@
+{
+  "summary": "Accepted replacement: await page.locator('#receipt').waitFor();",
+  "accepted": true
+}

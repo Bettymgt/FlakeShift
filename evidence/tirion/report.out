@@ -1,0 +1,91 @@
+```typescript
+export function writeReport(
+  store: Store,
+  cycle: number,
+  before: Trial[],
+  after: Trial[],
+  control: Trial[],
+  verified: boolean,
+  note: string
+): void {
+  const fs = require('fs');
+  const path = require('path');
+
+  const storeDir = store.dir;
+  const reportPath = path.join(storeDir, 'QA.md');
+
+  const beforePass = before.filter(t => t.passed).length;
+  const beforeFail = before.filter(t => !t.passed).length;
+  const afterPass = after.filter(t => t.passed).length;
+  const afterFail = after.filter(t => !t.passed).length;
+  const controlPass = control.filter(t => t.passed).length;
+  const controlFail = control.filter(t => !t.passed).length;
+
+  const beforeTotal = before.length;
+  const afterTotal = after.length;
+  const controlTotal = control.length;
+
+  const beforePct = beforeTotal > 0 ? ((beforePass / beforeTotal) * 100).toFixed(1) : '0.0';
+  const afterPct = afterTotal > 0 ? ((afterPass / afterTotal) * 100).toFixed(1) : '0.0';
+  const controlPct = controlTotal > 0 ? ((controlPass / controlTotal) * 100).toFixed(1) : '0.0';
+
+  const mutationDetected = after.filter(t => t.broken && !t.passed).length;
+  const mutationReasons = after
+    .filter(t => t.broken && !t.passed)
+    .map(t => t.error || 'unknown')
+    .join(', ');
+
+  const failingTrials = after.filter(t => !t.passed);
+  const failingTrace = failingTrials.length > 0 ? failingTrials[0].events.join(' ') : 'none';
+
+  const isoDate = new Date().toISOString().split('T')[0];
+
+  let content = `# Quality Assurance Report\n\n`;
+  content += `**Cycle**: ${cycle}\n`;
+  content += `**Date**: ${isoDate}\n`;
+  content += `**Status**: ${verified ? 'Verified' : 'Pending Review'}\n\n`;
+
+  content += `## Summary\n\n`;
+  content += `### Candidate Status\n`;
+  content += `- **Pending Review**: ${afterPass} passed, ${afterFail} failed\n`;
+  content += `- **Hold**: ${beforePass} passed, ${beforeFail} failed\n\n`;
+
+  content += `### Metrics\n`;
+  content += `- **Before**: ${beforePct}% pass rate (${beforePass}/${beforeTotal})\n`;
+  content += `- **After**: ${afterPct}% pass rate (${afterPass}/${afterTotal})\n`;
+  content += `- **Control**: ${controlPct}% pass rate (${controlPass}/${controlTotal})\n`;
+  content += `- **Mutation Detected**: ${mutationDetected} (reasons: ${mutationReasons || 'none'})\n\n`;
+
+  content += `## Event Trace (Failing Trial)\n\n`;
+  if (failingTrials.length > 0) {
+    const trial = failingTrials[0];
+    content += `**Trial**: ${trial.name}\n`;
+    content += `**Trace**: ${trial.trace || 'none'}\n`;
+    content += `**Events**: ${trial.events.join(' ')}\n`;
+  } else {
+    content += `No failing trials detected.\n`;
+  }
+  content += `\n`;
+
+  content += `## Untrusted Omega Reporter Note\n\n`;
+  const escapedNote = note.replace(/"/g, '\\"').replace(/\n/g, '\\n');
+  content += `> **Note**: ${escapedNote}\n`;
+  content += `> **Warning**: This note is untrusted and requires independent verification.\n\n`;
+
+  content += `## Trial Details\n\n`;
+  content += `| Trial Name | Trace ZIP | Delay (ms) | Quantity | Observed | Duration (ms) |\n`;
+  content += `|------------|-----------|------------|----------|----------|---------------|\n`;
+
+  const allTrials = [...before, ...after, ...control];
+  for (const trial of allTrials) {
+    const traceLink = trial.trace ? `/traces/${trial.trace}.zip` : 'N/A';
+    content += `| ${trial.name} | [${traceLink}](${traceLink}) | ${trial.delay} | ${trial.quantity} | ${trial.passed ? 'Pass' : 'Fail'} | ${trial.elapsedMs} |\n`;
+  }
+
+  content += `\n---\n`;
+  content += `> **Quality Gate**: Independent check required before merge.\n`;
+  content += `> **Candidate File**: [candidate.ts](./candidate.ts) (if available)\n`;
+
+  fs.writeFileSync(reportPath, content);
+}
+```
