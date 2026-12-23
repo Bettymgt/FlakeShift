@@ -9,10 +9,11 @@
   "description": "Autonomous flaky test investigation tool",
   "scripts": {
     "start": "node src/main.ts",
-    "test": "node --test test/*.test.ts",
+    "test": "node --test --test-isolation=none test/*.test.ts",
     "check": "tsc --noEmit",
     "sonar": "sonar-scanner-npm",
-    "coverage": "c8 --all --include \"src/*.ts\" --reporter=lcov --reporter=text npm test"
+    "coverage": "c8 --all --include \"src/*.ts\" --reporter=lcov --reporter=text npm test",
+    "crash": "node --test --test-isolation=none integration/crash.test.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",
