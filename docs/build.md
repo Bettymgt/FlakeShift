@@ -37,6 +37,10 @@ The UTC times and IDs below come from the local CLI's `tirion sessions show <id>
 | sonar | 07:15:35 | 07:19:20 | `sess_73c12a205fed8385` | `ddc0115f47007011` |
 
 
+## Follow-up audit
+
+After the continuous run, a broader local scan identified three maintenance issues in the independent Python verifier. In Build session `sess_fb44521a5331da81` (13:30:42–13:39:54 UTC), Tirion [returned a task list](../evidence/tirion/audit.out) and produced no source. This attempt is recorded separately from the 23 initial sessions. Codex factored the journal checks into a helper, used one constant for its path and made the digit class concise with ASCII semantics. Rechecking the downloaded archives yielded the original audit byte for byte. The runtime and its recorded source manifest stayed unchanged.
+
 ## Reproducing the authoring method
 
 Use a fresh prompt that describes the module and its typed interfaces. The command writes the answer to standard output. Review it before saving code. Sessions are local to the authoring machine. No public model endpoint or secret is required.

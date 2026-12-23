@@ -1,0 +1,17 @@
+FlakeShift uses a separate Python 3.10+ read-only tool docs/audit.py to verify real Omega run logs. The default local SonarQube gate reported python:S3776 (complexity 18, limit 15) in check_cycle, S1192 (events.jsonl used three times) and S6353 (regex for trial names). Return only Python source for the three replacements below. No markdown or tools.
+1. A constant EVENT_LOG for the journal filename used here and in the caller.
+2. A constant TRIAL_NAME for re.fullmatch on the trial name, semantics of the original r'(before|after|control)-[0-9]+' with concise digit class and ASCII digits. Use re.compile and re.ASCII.
+3. Extract the beginning of check_cycle below as load_journal(directory, pid, agent_ids) returning journal after its original validations. Keep require(), events(), data() and all validations, roles and error messages. Move this original block into the function. No new imports, mocks or changes to the runtime.
+
+def check_cycle(directory, pid, counts, agent_ids, sessions):
+    journal = events(directory / 'events.jsonl')
+    require(all(e['pid'] == pid and e['kind'] not in {'resume', 'error'} for e in journal), 'Interrupted cycle')
+    saved = data(directory / 'checkpoint.json')
+    require(saved['phase'] == 'finished', 'Incomplete cycle')
+    phases = [e['step'] for e in journal if e.get('phase') == 'after_superstep']
+    require(phases == list(range(11)), 'Missing or repeated Omega step')
+    for role in ('investigator', 'diagnostician', 'repair', 'verifier', 'reporter'):
+        node = saved['state']['nodes'][role]
+        require(node['agentId'] == role and node['id'] not in agent_ids and node['content'], 'Missing or repeated agent result')
+        agent_ids.add(node['id'])
+

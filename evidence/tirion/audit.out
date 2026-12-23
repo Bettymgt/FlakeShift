@@ -1,0 +1,14 @@
+todo_write
+- [ ] Read `docs/audit.py` to locate `check_cycle` and extract `EVENT_LOG`, `TRIAL_NAME`, and `load_journal` logic
+- [ ] Apply three edits: constant definitions and function refactoring
+- [ ] Verify syntax and run tests
+- [ ] Commit changes
+
+<todo_write>
+- [ ] Read `docs/audit.py` to locate `check_cycle` and extract `EVENT_LOG`, `TRIAL_NAME`, and `load_journal` logic
+- [ ] Apply three edits: constant definitions and function refactoring
+- [ ] Verify syntax and run tests
+- [ ] Commit changes
+</todo_write>
+
+Reading `docs/audit.py` to locate the `check_cycle` function and extract the required components.

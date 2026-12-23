@@ -8,6 +8,9 @@ import re
 import sys
 import zipfile
 
+EVENT_LOG = 'events.jsonl'
+TRIAL_NAME = re.compile(r'(before|after|control)-\d+', re.ASCII)
+
 
 def require(condition, message):
     if not condition:
@@ -28,7 +31,7 @@ def timestamp(entry):
 
 def trace_check(directory, trial):
     name = trial['name']
-    require(re.fullmatch(r'(before|after|control)-[0-9]+', name), 'Invalid trial name')
+    require(TRIAL_NAME.fullmatch(name), 'Invalid trial name')
     require(trial == data(directory / (name + '.json')), 'Trial data mismatch ' + name)
     require(trial['trace'] == name + '.zip', 'Missing trace link ' + name)
     with zipfile.ZipFile(directory / trial['trace']) as archive:
@@ -63,8 +66,8 @@ def verify_inputs(cycle, phase, trials, counts):
                 counts['empty_before_receipt'] += 1
 
 
-def check_cycle(directory, pid, counts, agent_ids, sessions):
-    journal = events(directory / 'events.jsonl')
+def load_journal(directory, pid, agent_ids):
+    journal = events(directory / EVENT_LOG)
     require(all(e['pid'] == pid and e['kind'] not in {'resume', 'error'} for e in journal), 'Interrupted cycle')
     saved = data(directory / 'checkpoint.json')
     require(saved['phase'] == 'finished', 'Incomplete cycle')
@@ -75,6 +78,11 @@ def check_cycle(directory, pid, counts, agent_ids, sessions):
         require(node['agentId'] == role and node['id'] not in agent_ids and node['content'], 'Missing or repeated agent result')
         agent_ids.add(node['id'])
 
+    return journal
+
+
+def check_cycle(directory, pid, counts, agent_ids, sessions):
+    journal = load_journal(directory, pid, agent_ids)
     baseline = data(directory / 'baseline.json')
     patch = data(directory / 'patch.json')
     checks = data(directory / 'checks.json')
@@ -141,7 +149,7 @@ def main(root):
         require(hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, 'Different source ' + name)
     require(inputs == {str(f) for f in Path('src').iterdir() if f.is_file()} |
             {'package.json', 'package-lock.json', 'config/tirion-local.toml'}, 'Incomplete source manifest')
-    log = events(root / 'events.jsonl')
+    log = events(root / EVENT_LOG)
     start, end = log[0], log[-1]
     require(start['kind'] == 'boot' and start['overnight'] and end['kind'] == 'end', 'Not a completed shift')
     require(sum(e['kind'] == 'boot' for e in log) == 1 and len({e['pid'] for e in log}) == 1, 'Multiple processes')
@@ -154,7 +162,7 @@ def main(root):
     require(data(root / 'cursor.json') == {'cycle': len(cycles)+1, 'done': True}, 'Missing completion marker')
     require({d.name for d in root.iterdir() if d.is_dir()} == set(map(str, cycles)), 'Unaccounted cycle')
     terminal = (root / 'console.log').read_text().splitlines()
-    records = (root / 'events.jsonl').read_text().splitlines()
+    records = (root / EVENT_LOG).read_text().splitlines()
     record_set = set(records)
     require([line for line in terminal if line in record_set] == records, 'Console and root journal disagree')
     counts, ids, sessions = Counter(held=0, verified=0), set(), set()
