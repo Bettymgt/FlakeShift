@@ -1,0 +1,7 @@
+.local/
+node_modules/
+runs/
+coverage/
+.scannerwork/
+.env*
+!.env.example
