@@ -1,0 +1,39 @@
+name: Verify FlakeShift
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Bettymgt/FlakeShift' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Check types and safeguards
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          npm test
+      - name: Verify the archived shift without rerunning the agents
+        run: |
+          (cd evidence/shift && sha256sum -c SHA256SUMS)
+          for archive in evidence/shift/cycles-*.zip; do unzip -nq "$archive"; done
+          sha256sum -c runs/night-20261223/source.sha256
+          sha256sum -c evidence/tirion/manifest.sha256
+          python3 docs/audit.py runs/night-20261223 > runs/rechecked.json
+          diff -u evidence/shift/audit.json runs/rechecked.json
+      - name: List public SonarQube Cloud findings on main
+        if: always()
+        run: |
+          # Read the latest published issue locations. The official gate is a separate check.
+          curl -fsS --max-time 25 'https://sonarcloud.io/api/issues/search?componentKeys=Bettymgt_FlakeShift&branch=main&resolved=false&ps=100' -o "$RUNNER_TEMP/sonar.json"
+          jq -e '(.issues | type) == "array"' "$RUNNER_TEMP/sonar.json"
+          jq -c '.issues[] | {rule, component, line, severity, type}' "$RUNNER_TEMP/sonar.json"
