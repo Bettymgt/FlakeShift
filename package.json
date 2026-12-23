@@ -11,17 +11,25 @@
     "start": "node src/main.ts",
     "test": "node --test test/*.test.ts",
     "check": "tsc --noEmit",
-    "sonar": "sonar-scanner-npm"
+    "sonar": "sonar-scanner-npm",
+    "coverage": "c8 --all --include \"src/*.ts\" --reporter=lcov --reporter=text npm test"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",
-    "@future-agi/omega-sdk": "1.9.0",
     "@future-agi/omega-memory": "1.9.0",
+    "@future-agi/omega-sdk": "1.9.0",
     "@playwright/test": "1.66.1"
   },
   "devDependencies": {
     "@sonar/scan": "5.1.0",
-    "typescript": "7.1.2",
-    "@types/node": "26.6.12"
+    "@types/node": "26.6.12",
+    "c8": "12.0.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  },
+  "overrides": {
+    "node-forge": "1.4.5",
+    "glob": "15.0.10",
+    "minimatch": "11.0.22"
   }
 }
