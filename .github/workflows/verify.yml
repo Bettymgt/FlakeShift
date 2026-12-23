@@ -22,6 +22,7 @@ jobs:
           npm ci --ignore-scripts
           npm run check
           npm test
+          python3 -m unittest discover -s test -p '*_test.py'
       - name: Verify the archived shift without rerunning the agents
         run: |
           (cd evidence/shift && sha256sum -c SHA256SUMS)
@@ -33,7 +34,15 @@ jobs:
       - name: List public SonarQube Cloud findings on main
         if: always()
         run: |
-          # Read the latest published issue locations. The official gate is a separate check.
+          # Avoid attributing a prior analysis to this commit. Sonar posts its own gate.
+          for attempt in 1 2 3 4 5 6; do
+            curl -fsS --max-time 25 'https://sonarcloud.io/api/project_analyses/search?project=Bettymgt_FlakeShift&branch=main&ps=1' -o "$RUNNER_TEMP/analysis.json"
+            revision=$(jq -r '.analyses[0].revision' "$RUNNER_TEMP/analysis.json")
+            if [ "$revision" = "$GITHUB_SHA" ]; then break; fi
+            sleep 10
+          done
+          printf 'Latest public analysis for %s\n' "$revision"
           curl -fsS --max-time 25 'https://sonarcloud.io/api/issues/search?componentKeys=Bettymgt_FlakeShift&branch=main&resolved=false&ps=100' -o "$RUNNER_TEMP/sonar.json"
           jq -e '(.issues | type) == "array"' "$RUNNER_TEMP/sonar.json"
+          jq -c '{total, issues_returned: (.issues | length)}' "$RUNNER_TEMP/sonar.json"
           jq -c '.issues[] | {rule, component, line, severity, type}' "$RUNNER_TEMP/sonar.json"

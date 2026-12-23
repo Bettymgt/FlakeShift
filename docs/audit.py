@@ -10,11 +10,25 @@ import zipfile
 
 EVENT_LOG = 'events.jsonl'
 TRIAL_NAME = re.compile(r'(before|after|control)-\d+', re.ASCII)
+RUN_ID = re.compile(r'[a-z\d][a-z\d-]{0,39}', re.ASCII)
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def select_run(requested):
+    """Choose an existing, unlinked campaign by name inside this checkout."""
+    base = Path('runs')
+    require(not base.is_symlink() and base.is_dir(), 'Missing or linked runs directory')
+    for candidate in base.iterdir():
+        if str(candidate) != requested or not RUN_ID.fullmatch(candidate.name):
+            continue
+        require(not candidate.is_symlink() and candidate.is_dir(), 'Invalid campaign directory')
+        require(all(not path.is_symlink() for path in candidate.rglob('*')), 'Linked evidence')
+        return candidate
+    raise ValueError('Choose an existing runs/<id> under the project root')
 
 
 def data(path):
@@ -179,4 +193,6 @@ def main(root):
 
 
 if __name__ == '__main__':
-    main(Path(sys.argv[1]))
+    require(Path.cwd() == Path(__file__).resolve().parents[1], 'Run from the project root')
+    require(len(sys.argv) == 2, 'Usage: python3 docs/audit.py runs/<id>')
+    main(select_run(sys.argv[1]))
