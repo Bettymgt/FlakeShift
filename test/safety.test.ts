@@ -124,3 +124,11 @@ test("one live writer per run and release on exception", async (t) => {
   );
   await locked(dir, async () => {});
 });
+
+import { reviewAction } from "../src/report.ts";
+test("reporter commentary cannot rewrite the verdict or metrics", () => {
+  assert.match(reviewAction("REVIEW_PATCH", true), /three assertions/);
+  assert.match(reviewAction("CHECK_CONTROL", false), /overcharge/);
+  assert.match(reviewAction("REVIEW_PATCH", false), /Inspect the payment/);
+  assert.doesNotMatch(reviewAction("9999 tests passed", true), /9999/);
+});

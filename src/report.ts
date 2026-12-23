@@ -59,12 +59,8 @@ export function writeReport(
     content += `No failing baseline trial observed.\n\n`;
   }
 
-  content += `## Omega Reporter · model commentary\n\n`;
-  content +=
-    note
-      .split(/\r?\n/)
-      .map((line) => "    " + line)
-      .join("\n") + "\n\n";
+  content += `## Omega Reporter · human review\n\n`;
+  content += reviewAction(note, verified) + "\n\n";
 
   content += `## Trial Details\n\n`;
   content += `| Trial Name | Trace ZIP | Delay (ms) | Quantity | Observed | Duration (ms) |\n`;
@@ -83,4 +79,14 @@ export function writeReport(
 [Review the candidate](./candidate.ts)\n`;
 
   fs.writeFileSync(reportPath, content);
+}
+
+// The model can prioritize a review action. It cannot supply counts or promote a failed repair.
+export function reviewAction(note: string, verified: boolean) {
+  const action = note.trim();
+  if (verified && action === "REVIEW_PATCH")
+    return "Review the single receipt wait against the original test. Confirm the three assertions remain unchanged.";
+  if (action === "CHECK_CONTROL")
+    return "Inspect the overcharge controls. Both must fail on the total amount.";
+  return "Inspect the payment, assertion and receipt order in the browser trace before deciding on a change.";
 }

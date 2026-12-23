@@ -1,0 +1,15 @@
+[telemetry]
+enabled = false
+[traces]
+uploads_enabled = false
+[provider_profiles.llamacpp]
+authentication = { primary = { source = "none" } }
+base_url = "http://127.0.0.1:9931/v1"
+[model_profiles.local]
+provider_profile = "llamacpp"
+base_model = "qwen3.5-4b"
+[roles]
+build = "local"
+
+[session]
+auto_title = false

@@ -73,8 +73,7 @@ export function buildGraph(
     id: "reporter",
     name: "Reporter",
     instructions:
-      "Prepare QA handoff using diagnosis, verifier results, and checks summary for stakeholder review." +
-      brief,
+      "Choose the single most useful human review step. Respond with exactly one label: REVIEW_PATCH for a verified repair, INSPECT_TRACE for an unresolved race, or CHECK_CONTROL if overcharges escaped. No prose.",
     model: model.id,
     tools: [],
   };
