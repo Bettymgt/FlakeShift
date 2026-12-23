@@ -4,6 +4,8 @@ Investigate an intermittent Playwright checkout, ask Tirion for a one-line repai
 
 [Verified repair](evidence/examples/1/QA.md) · [Rejected proposal](evidence/examples/24/QA.md) · [Tirion sessions](docs/build.md) · [Recovery proof](evidence/crash/recovery.json)
 
+[SonarQube Cloud · main](https://sonarcloud.io/dashboard?id=Bettymgt_FlakeShift&branch=main) · [Analysis history](https://github.com/Bettymgt/FlakeShift/commits/main/)
+
 ## What fails
 
 Night Roastery is an original sample checkout. A bag costs €12. When the receipt is already available, clicking Pay fills the total immediately. Otherwise the application completes the payment asynchronously. The same test reads the total immediately after the click. It can read an empty string while the transaction is still pending.
@@ -64,7 +66,9 @@ Each cycle starts from the original checkout and varies quantity and one latency
 
 ## Quality and AI disclosure
 
-Use [SonarQube Cloud](https://docs.sonarsource.com/sonarqube-cloud/getting-started/github/) on the public main branch. Keep the event gate unchanged. For a local server with a pre-created project, export the server URL and analysis token via `SONAR_HOST_URL` and `SONAR_TOKEN`, then run `npm run sonar -- -Dsonar.projectKey=flakeshift -Dsonar.qualitygate.wait=true`. Keep secrets out of the checkout. A passing local analysis does not establish a Cloud result.
+The public repository is bound to the SonarQube Cloud project `Bettymgt_FlakeShift`. Check the gate on `main` and compare the latest analyzed commit with the repository. The [first analysis](https://github.com/Bettymgt/FlakeShift/runs/158542038106) was a baseline with no gate verdict. Any neutral result is insufficient for qualification. Keep the event gate unchanged.
+
+The Cloud project uses [automatic analysis](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/automatic-analysis). That mode does not import LCOV data. Coverage from the local test runs is separate. For a local server with a pre-created project, export the server URL and analysis token via `SONAR_HOST_URL` and `SONAR_TOKEN`, then run `npm run sonar -- -Dsonar.projectKey=flakeshift -Dsonar.qualitygate.wait=true`. Keep secrets out of the checkout. A passing local analysis does not establish a Cloud result.
 
 **Tirion** was the primary coding agent. It planned the approach and generated module drafts, the Omega graph, browser sample, repair and verification logic, persistence, reports, tests and a SonarQube fix. We used its headless Build sessions with a local model and reviewed the returned code before integrating it. Tirion is also called for every eligible runtime repair. **Qwen3.5-4B** runs locally via llama.cpp for both Tirion and Omega. **OpenAI Codex** supported setup, specifications, integration, corrections to generated code, testing, evidence review and documentation. No paid inference API was used.
 
