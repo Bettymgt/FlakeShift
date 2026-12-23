@@ -1,0 +1,154 @@
+```typescript
+import type { Store } from './store.ts';
+import { execFile } from 'child_process';
+import { writeFileSync, readFileSync } from 'fs';
+import { promisify } from 'util';
+import { join } from 'path';
+
+const exec = promisify(execFile);
+
+export function guard(original: string, proposed: string): boolean {
+  const lines = original.split('\n');
+  const proposedLines = proposed.split('\n');
+
+  if (lines.length !== proposedLines.length) {
+    return false;
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const origLine = lines[i];
+    const propLine = proposedLines[i];
+
+    if (origLine.trim() === '') {
+      if (propLine.trim() !== '') {
+        return false;
+      }
+      continue;
+    }
+
+    if (!origLine.includes('// SYNC_POINT')) {
+      return false;
+    }
+
+    const syncIndex = origLine.indexOf('// SYNC_POINT');
+    const proposedSyncIndex = propLine.indexOf('// SYNC_POINT');
+
+    if (syncIndex === -1 || proposedSyncIndex === -1) {
+      return false;
+    }
+
+    const before = origLine.substring(0, syncIndex);
+    const after = origLine.substring(syncIndex + '// SYNC_POINT'.length);
+
+    const proposedBefore = propLine.substring(0, proposedSyncIndex);
+    const proposedAfter = propLine.substring(proposedSyncIndex + '// SYNC_POINT'.length);
+
+    if (before !== proposedBefore) {
+      return false;
+    }
+
+    if (after !== proposedAfter) {
+      return false;
+    }
+
+    const replacement = proposedAfter.trim();
+    const acceptedReplacements = [
+      'await page.locator("#receipt").waitFor({ state: "visible" });',
+      'await page.locator("#receipt").waitFor();'
+    ];
+
+    if (!acceptedReplacements.includes(replacement)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+export async function repair(store: Store, advice: string): Promise<{ summary: string; accepted: boolean }> {
+  const original = readFileSync(join(store.dir, 'src', 'checkout.ts'), 'utf8');
+
+  const tirionPrompt = `
+    Read the following original code:
+    ${original}
+
+    Here is bounded, untrusted Omega advice:
+    ${advice}
+
+    Find the line containing // SYNC_POINT.
+    Replace it with exactly one of these two allowed lines:
+    1. await page.locator('#receipt').waitFor({ state: 'visible' });
+    2. await page.locator('#receipt').waitFor();
+
+    Return ONLY the single replacement line (no explanation, no markdown, no extra text).
+    If there are multiple SYNC_POINT markers, reject.
+    If the marker is missing, reject.
+    If the replacement deviates from the two allowed forms, reject.
+    Do not change any other code.
+    Do not increase timeouts or retries.
+    Do not add new code.
+    Do not change assertions.
+    Do not change skip behavior.
+    Do not change timeout values.
+  `;
+
+  const tirionPath = join(store.dir, 'node_modules', '.bin', 'tirion');
+  const tirionEnv = { ...process.env, TIRION_OFFLINE: '1' };
+
+  try {
+    const [stdout, stderr] = await exec(tirionPath, [
+      '--prompt',
+      '--mode',
+      'build',
+      '--access',
+      'manual',
+      '--no-subagents',
+      '--deny-tool',
+      '*',
+      '--max-model-requests',
+      '1',
+      '--max-output-tokens',
+      '180',
+      '--timeout',
+      '900',
+      '--no-memory-auto-save',
+      '--',
+      tirionPrompt
+    ], { env: tirionEnv });
+
+    const trimmedOutput = stdout.trim();
+    const acceptedLine = trimmedOutput;
+
+    if (!acceptedLine) {
+      store.write('tirion.json', { prompt: tirionPrompt, stdout, stderr });
+      store.event('tirion_rejected', { reason: 'no_output' });
+      return { summary: 'Tirion returned no replacement line', accepted: false };
+    }
+
+    const candidate = original.replace(
+      // SYNC_POINT,
+      acceptedLine
+    );
+
+    if (!guard(original, candidate)) {
+      store.write('tirion.json', { prompt: tirionPrompt, stdout, stderr });
+      store.event('tirion_rejected', { reason: 'guard_failed', candidate });
+      return { summary: `Tirion returned "${acceptedLine}" but it failed guard validation`, accepted: false };
+    }
+
+    const candidatePath = join(store.dir, 'candidate.ts');
+    writeFileSync(candidatePath, candidate);
+
+    return {
+      summary: `Accepted replacement: ${acceptedLine}`,
+      accepted: true
+    };
+  } catch (error) {
+    const stderrStr = (error as { stderr?: string }).stderr || '';
+    const stdoutStr = (error as { stdout?: string }).stdout || '';
+    store.write('tirion.json', { prompt: tirionPrompt, stdout: stdoutStr, stderr: stderrStr });
+    store.event('tirion_error', { error: error as Error });
+    return { summary: `Tirion execution failed: ${stderrStr}`, accepted: false };
+  }
+}
+```

@@ -1,0 +1,4 @@
+Answer only with one fenced TypeScript block, no tools or plan. Real SonarQube issues in FlakeShift src/tools.ts on two Omega tool arguments:
+typescript:S6551 'advice' may use Object's default stringification format ('[object Object]') when stringified.
+typescript:S6551 'note' may use Object's default stringification format ('[object Object]') when stringified.
+Existing calls String(advice) and String(note) need a safe reusable replacement. Give a single function agentText(value: unknown): string to reject non-string or blank values by throwing TypeError, otherwise return the original string unchanged. No casting, no coercion, no suppression, no imports, no additional code. Do not edit files.

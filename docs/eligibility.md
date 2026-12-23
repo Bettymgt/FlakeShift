@@ -1,6 +1,6 @@
 # Night Shift preflight · 23 December 2026
 
-Checked the [event and FAQ](https://www.wemakedevs.org/hackathons/nightshift), [rules](https://www.wemakedevs.org/hackathons/nightshift/rules) and [resources](https://www.wemakedevs.org/hackathons/nightshift/resources) directly at 05:34 UTC. The organizers' current text governs. This is a private checklist.
+Checked the [event and FAQ](https://www.wemakedevs.org/hackathons/nightshift), [rules](https://www.wemakedevs.org/hackathons/nightshift/rules) and [resources](https://www.wemakedevs.org/hackathons/nightshift/resources) directly at 05:34 UTC. The organizers' current text governs. The checklist tracks the project requirements.
 
 - The build window opens 17 December at 00:01 IST and closes 23 December at 23:59 IST, or 18:29 UTC / 19:29 in Paris. The practical launch target is before 11:30 Paris. An exact six-hour run starting at 13:29 leaves no submission time.
 - Everyone must register on WeMakeDevs. Solo or up to four people, one team each. Follow the Code of Conduct.
@@ -9,7 +9,6 @@ Checked the [event and FAQ](https://www.wemakedevs.org/hackathons/nightshift), [
 - Leave the agents alone for six consecutive hours. Answering a prompt counts as intervening. Retain the timestamped log. Use a separate job to demonstrate a real stop and resume with no repeated completed work.
 - Prepare an open-source license, English README with setup and a secret-free public GitHub repository. Import into SonarQube Cloud, link the project and verify the unmodified event gate on main. A local scan cannot certify Cloud eligibility.
 - Submit a video of at most three minutes showing Tirion building, the agents, evidence of qualification and crash recovery. Complete the Tirion/Omega feedback form. Social posts and a GitHub star concern optional bonuses only.
-- Betty controls registration, publication and submission. No action on these is implied by these checks.
 
 ## Scorecard
 

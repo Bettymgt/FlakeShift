@@ -1,0 +1,14 @@
+Write complete src/graph.ts for FlakeShift in strict TypeScript for Node 24. Return ONLY the TypeScript source without markdown. No tools needed. Use exactly @future-agi/omega-core (1.9.0) imports: chatCompletionsModel, ProviderRegistry, ToolRegistry, OmegaRuntime, AgentWorkflowRunner, defineWorkflow, inputStep, outputStep, toolStep, agentStep. No invented APIs. Export function buildGraph(tools: ToolRegistry, save: (checkpoint: AgentWorkflowCheckpoint, runId: string) => void) returning {runner,workflow}. Import type AgentWorkflowCheckpoint. Configure real local model via chatCompletionsModel({id:"local",model:"qwen3.5-4b",baseUrl:"http://127.0.0.1:9931/v1",retry:false}). Each of 5 agent specs has id (lowercase role), name, instructions (role plus ONE sentence output under 35 words strictly grounded on evidence; no reasoning; never alter assertions/timeouts/skip), model:model.id, tools:[] . Construct runtime new OmegaRuntime({tools,providers:new ProviderRegistry().register(model)}), runner new AgentWorkflowRunner({runtime,agents:[...allSpecs],onEvent(event){if(event.kind==="workflow.checkpointed") save(event.checkpoint,event.workflowRunId)}}).
+Use defineWorkflow({id:"flakeshift",name:"FlakeShift",steps:[...]}).workflow, implicit sequential order. Use this exact sequence:
+inputStep()
+toolStep("baseline","baseline") returns content with summary string including observed trace facts, pass/fail counts and original action
+agentStep("investigator",investigator,{input:"...{{nodes.baseline.content.summary}}..."}) discriminate mixed vs deterministic
+agentStep("diagnostician",diagnostician,{input:...}) include baseline summary and {{nodes.investigator.content}} to explain race
+agentStep("repair",repair,{input:...}) include summary and diagnosis, request minimal fix strategy using event-based readiness
+toolStep("patch","patch",{arguments:{advice:"{{nodes.repair.content}}"}}) calls Tirion
+toolStep("checks","checks") returns content.summary
+agentStep("verifier",verifier,{input:...}) use checks summary and patch.content.summary to assess evidence
+agentStep("reporter",reporter,{input:...}) use diagnosis, verifier and checks summary for QA handoff
+toolStep("publish_local","report",{arguments:{note:"{{nodes.reporter.content}}"}})
+outputStep("final",{inputFrom:"nodes.publish_local.content"})
+Keep concise, use readable named helpers and correct types.

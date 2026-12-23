@@ -1,0 +1,117 @@
+Script started on 2026-12-23 07:20:03+00:00 [COMMAND="date -u; tirion --version; git rev-parse HEAD; npm run coverage:crash" <not executed on terminal>]
+Wed Dec 23 07:20:03 UTC 2026
+----- tirion v0.6.0.998+810b44006d6a -----
+acb909969700585f7ca13aac00ba7ce91c04880b
+
+> flakeshift@0.1.0 coverage:crash
+> c8 --clean=false --all --include "src/*.ts" --reporter=lcov --reporter=text npm run crash
+
+
+> flakeshift@0.1.0 crash
+> node --test --test-isolation=none integration/crash.test.ts
+
+2026-12-23T07:20:05.276Z crash test crash-1798010405276
+{"cycle":1,"overnight":false,"pid":13546,"kind":"boot","at":"2026-12-23T07:20:13.470Z"}
+{"runId":"workflow_run_8fd72cba-fe88-4fb5-b5c6-d4c55b0d4000","phase":"after_superstep","step":0,"completed":["input"],"next":["baseline"],"pid":13546,"kind":"checkpoint","at":"2026-12-23T07:20:13.590Z"}
+{"name":"baseline","pid":13546,"kind":"start","at":"2026-12-23T07:20:13.627Z"}
+{"name":"before-0","pid":13546,"kind":"start","at":"2026-12-23T07:20:14.925Z"}
+{"name":"before-0","pid":13546,"kind":"done","at":"2026-12-23T07:20:17.176Z"}
+{"name":"before-1","pid":13546,"kind":"start","at":"2026-12-23T07:20:17.177Z"}
+{"name":"before-1","pid":13546,"kind":"done","at":"2026-12-23T07:20:18.920Z"}
+{"name":"before-2","pid":13546,"kind":"start","at":"2026-12-23T07:20:18.923Z"}
+{"name":"before-2","pid":13546,"kind":"done","at":"2026-12-23T07:20:20.304Z"}
+{"name":"before-3","pid":13546,"kind":"start","at":"2026-12-23T07:20:20.306Z"}
+{"name":"before-3","pid":13546,"kind":"done","at":"2026-12-23T07:20:22.072Z"}
+{"name":"before-4","pid":13546,"kind":"start","at":"2026-12-23T07:20:22.073Z"}
+{"name":"before-4","pid":13546,"kind":"done","at":"2026-12-23T07:20:23.509Z"}
+{"name":"before-5","pid":13546,"kind":"start","at":"2026-12-23T07:20:23.510Z"}
+{"name":"before-5","pid":13546,"kind":"done","at":"2026-12-23T07:20:25.503Z"}
+{"name":"baseline","pid":13546,"kind":"done","at":"2026-12-23T07:20:25.780Z"}
+{"runId":"workflow_run_8fd72cba-fe88-4fb5-b5c6-d4c55b0d4000","phase":"after_superstep","step":1,"completed":["input","baseline"],"next":["investigator"],"pid":13546,"kind":"checkpoint","at":"2026-12-23T07:20:25.808Z"}
+(node:13546) [OMEGA_MODEL_PROXY_VARIABLES_IGNORED] Warning: Node does not use HTTPS_PROXY, https_proxy, HTTP_PROXY or http_proxy for model calls. Run with NODE_USE_ENV_PROXY=1 to use them. See https://docs.futureagi.com/docs/omega/components/models-and-providers#proxies-and-the-global-dispatcher.
+{"cycle":1,"elapsedMs":60027.904384999994,"pid":13546,"kind":"heartbeat","at":"2026-12-23T07:21:13.498Z"}
+{"runId":"workflow_run_8fd72cba-fe88-4fb5-b5c6-d4c55b0d4000","phase":"after_superstep","step":2,"completed":["input","baseline","investigator"],"next":["diagnostician"],"pid":13546,"kind":"checkpoint","at":"2026-12-23T07:21:58.720Z"}
+2026-12-23T07:21:59.077Z SIGKILL 13546
+{"cycle":1,"overnight":false,"pid":14928,"kind":"boot","at":"2026-12-23T07:22:07.474Z"}
+{"next":["diagnostician"],"pid":14928,"kind":"resume","at":"2026-12-23T07:22:07.489Z"}
+(node:14928) [OMEGA_MODEL_PROXY_VARIABLES_IGNORED] Warning: Node does not use HTTPS_PROXY, https_proxy, HTTP_PROXY or http_proxy for model calls. Run with NODE_USE_ENV_PROXY=1 to use them. See https://docs.futureagi.com/docs/omega/components/models-and-providers#proxies-and-the-global-dispatcher.
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":3,"completed":["input","baseline","investigator","diagnostician"],"next":["repair"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:22:36.954Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":4,"completed":["input","baseline","investigator","diagnostician","repair"],"next":["patch"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:22:57.900Z"}
+{"name":"patch","pid":14928,"kind":"start","at":"2026-12-23T07:22:57.992Z"}
+{"pid":14928,"kind":"tirion_start","at":"2026-12-23T07:22:57.998Z"}
+{"cycle":1,"elapsedMs":60017.216493,"pid":14928,"kind":"heartbeat","at":"2026-12-23T07:23:07.492Z"}
+{"cycle":1,"elapsedMs":120075.376568,"pid":14928,"kind":"heartbeat","at":"2026-12-23T07:24:07.550Z"}
+{"acceptedLine":"await page.locator('#receipt').waitFor();","pid":14928,"kind":"tirion_proposal","at":"2026-12-23T07:24:51.569Z"}
+{"name":"patch","pid":14928,"kind":"done","at":"2026-12-23T07:24:51.573Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":5,"completed":["input","baseline","investigator","diagnostician","repair","patch"],"next":["checks"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:24:51.602Z"}
+{"name":"checks","pid":14928,"kind":"start","at":"2026-12-23T07:24:51.626Z"}
+{"name":"after-0","pid":14928,"kind":"start","at":"2026-12-23T07:24:52.452Z"}
+{"name":"after-0","pid":14928,"kind":"done","at":"2026-12-23T07:24:53.378Z"}
+{"name":"after-1","pid":14928,"kind":"start","at":"2026-12-23T07:24:53.379Z"}
+{"name":"after-1","pid":14928,"kind":"done","at":"2026-12-23T07:24:54.352Z"}
+{"name":"after-2","pid":14928,"kind":"start","at":"2026-12-23T07:24:54.356Z"}
+{"name":"after-2","pid":14928,"kind":"done","at":"2026-12-23T07:24:54.985Z"}
+{"name":"after-3","pid":14928,"kind":"start","at":"2026-12-23T07:24:54.986Z"}
+{"name":"after-3","pid":14928,"kind":"done","at":"2026-12-23T07:24:56.366Z"}
+{"name":"after-4","pid":14928,"kind":"start","at":"2026-12-23T07:24:56.368Z"}
+{"name":"after-4","pid":14928,"kind":"done","at":"2026-12-23T07:24:56.849Z"}
+{"name":"after-5","pid":14928,"kind":"start","at":"2026-12-23T07:24:56.850Z"}
+{"name":"after-5","pid":14928,"kind":"done","at":"2026-12-23T07:24:58.100Z"}
+{"name":"after-6","pid":14928,"kind":"start","at":"2026-12-23T07:24:58.101Z"}
+{"name":"after-6","pid":14928,"kind":"done","at":"2026-12-23T07:24:58.963Z"}
+{"name":"after-7","pid":14928,"kind":"start","at":"2026-12-23T07:24:58.964Z"}
+{"name":"after-7","pid":14928,"kind":"done","at":"2026-12-23T07:25:00.225Z"}
+{"name":"after-8","pid":14928,"kind":"start","at":"2026-12-23T07:25:00.230Z"}
+{"name":"after-8","pid":14928,"kind":"done","at":"2026-12-23T07:25:01.512Z"}
+{"name":"after-9","pid":14928,"kind":"start","at":"2026-12-23T07:25:01.515Z"}
+{"name":"after-9","pid":14928,"kind":"done","at":"2026-12-23T07:25:03.357Z"}
+{"name":"after-10","pid":14928,"kind":"start","at":"2026-12-23T07:25:03.358Z"}
+{"name":"after-10","pid":14928,"kind":"done","at":"2026-12-23T07:25:04.120Z"}
+{"name":"control-0","pid":14928,"kind":"start","at":"2026-12-23T07:25:04.508Z"}
+{"name":"control-0","pid":14928,"kind":"done","at":"2026-12-23T07:25:05.062Z"}
+{"name":"control-1","pid":14928,"kind":"start","at":"2026-12-23T07:25:05.063Z"}
+{"name":"control-1","pid":14928,"kind":"done","at":"2026-12-23T07:25:06.478Z"}
+{"name":"checks","pid":14928,"kind":"done","at":"2026-12-23T07:25:06.617Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":6,"completed":["input","baseline","investigator","diagnostician","repair","patch","checks"],"next":["verifier"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:25:06.635Z"}
+{"cycle":1,"elapsedMs":180075.371406,"pid":14928,"kind":"heartbeat","at":"2026-12-23T07:25:07.550Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":7,"completed":["input","baseline","investigator","diagnostician","repair","patch","checks","verifier"],"next":["reporter"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:25:15.111Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":8,"completed":["input","baseline","investigator","diagnostician","repair","patch","checks","verifier","reporter"],"next":["publish_local"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:25:35.340Z"}
+{"name":"report","pid":14928,"kind":"start","at":"2026-12-23T07:25:35.352Z"}
+{"name":"report","pid":14928,"kind":"done","at":"2026-12-23T07:25:35.357Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":9,"completed":["input","baseline","investigator","diagnostician","repair","patch","checks","verifier","reporter","publish_local"],"next":["final"],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:25:35.362Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"after_superstep","step":10,"completed":["input","baseline","investigator","diagnostician","repair","patch","checks","verifier","reporter","publish_local","final"],"next":[],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:25:35.372Z"}
+{"runId":"workflow_run_82f880c7-6362-4dee-8a84-bf09202c8e29","phase":"finished","step":10,"completed":["input","baseline","investigator","diagnostician","repair","patch","checks","verifier","reporter","publish_local","final"],"next":[],"pid":14928,"kind":"checkpoint","at":"2026-12-23T07:25:35.375Z"}
+{"cycle":1,"elapsedMs":207903.760308,"pid":14928,"kind":"cycle_complete","at":"2026-12-23T07:25:35.378Z"}
+{"elapsedMs":207906.104602,"pid":14928,"kind":"end","at":"2026-12-23T07:25:35.380Z"}
+{"started":"2026-12-23T07:20:05.276Z","killed":"2026-12-23T07:21:59.205Z","ended":"2026-12-23T07:25:35.914Z","signal":"SIGKILL","first":13546,"resumed":14928,"code":0,"next":["diagnostician"],"baselineSHA256":"873c5edbc9cc957899515f2181902eb2b13bc16c6ccb6c39f0276f17cc344a7c","completed":["before-0","before-1","before-2","before-3","before-4","before-5","baseline","patch","after-0","after-1","after-2","after-3","after-4","after-5","after-6","after-7","after-8","after-9","after-10","control-0","control-1","checks","report"]}
+✔ SIGKILL and resume workflow (330643.889698ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330885.608712
+-------------|---------|----------|---------|---------|--------------------------------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                          
+-------------|---------|----------|---------|---------|--------------------------------------------
+All files    |   86.06 |    70.53 |   83.33 |   86.06 |                                            
+ checkout.ts |      30 |      100 |       0 |      30 | 4-10                                       
+ graph.ts    |     100 |      100 |     100 |     100 |                                            
+ lock.ts     |     100 |      100 |     100 |     100 |                                            
+ main.ts     |   92.59 |    31.57 |     100 |   92.59 | 34-37,70-71                                
+ repair.ts   |   82.17 |    45.45 |     100 |   82.17 | 88,93-98,103-108,119-128                   
+ report.ts   |   97.82 |       70 |     100 |   97.82 | 59-60                                      
+ sample.ts   |   24.61 |      100 |      50 |   24.61 | 17-65                                      
+ store.ts    |   98.93 |    95.83 |     100 |   98.93 | 71                                         
+ tools.ts    |      76 |    70.58 |   66.66 |      76 | 36-37,88-90,95-101,106-107,125-144,147-148 
+ trials.ts   |     100 |       80 |     100 |     100 | 60,105                                     
+-------------|---------|----------|---------|---------|--------------------------------------------
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+Script done on 2026-12-23 07:25:36+00:00 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,8 @@
+```typescript
+function agentText(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new TypeError('agentText: value must be a non-empty string');
+  }
+  return value;
+}
+```

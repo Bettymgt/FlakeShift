@@ -1,0 +1,38 @@
+{
+  "started": "2026-12-23T07:20:05.276Z",
+  "killed": "2026-12-23T07:21:59.205Z",
+  "ended": "2026-12-23T07:25:35.914Z",
+  "signal": "SIGKILL",
+  "first": 13546,
+  "resumed": 14928,
+  "code": 0,
+  "next": [
+    "diagnostician"
+  ],
+  "baselineSHA256": "873c5edbc9cc957899515f2181902eb2b13bc16c6ccb6c39f0276f17cc344a7c",
+  "completed": [
+    "before-0",
+    "before-1",
+    "before-2",
+    "before-3",
+    "before-4",
+    "before-5",
+    "baseline",
+    "patch",
+    "after-0",
+    "after-1",
+    "after-2",
+    "after-3",
+    "after-4",
+    "after-5",
+    "after-6",
+    "after-7",
+    "after-8",
+    "after-9",
+    "after-10",
+    "control-0",
+    "control-1",
+    "checks",
+    "report"
+  ]
+}
