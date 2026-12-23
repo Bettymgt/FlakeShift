@@ -2,6 +2,8 @@
 node_modules/
 runs/
 coverage/
+deliverables/
+__pycache__/
 .scannerwork/
 .env*
 !.env.example

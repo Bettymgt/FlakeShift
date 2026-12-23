@@ -28,6 +28,7 @@ def timestamp(entry):
 
 def trace_check(directory, trial):
     name = trial['name']
+    require(re.fullmatch(r'(before|after|control)-[0-9]+', name), 'Invalid trial name')
     require(trial == data(directory / (name + '.json')), 'Trial data mismatch ' + name)
     require(trial['trace'] == name + '.zip', 'Missing trace link ' + name)
     with zipfile.ZipFile(directory / trial['trace']) as archive:
@@ -36,6 +37,30 @@ def trace_check(directory, trial):
         console = [row['text'] for row in map(json.loads, lines) if row['type'] == 'console']
     require(console and console == trial['events'], 'Browser evidence mismatch ' + name)
     require(trial['passed'] == (not trial['error']), 'Inconsistent error ' + name)
+    if trial['broken']:
+        amount = trial['quantity'] * 12
+        expected = f'Expected: "{amount}"\nReceived: "{amount + 1}"'
+        detected = 'expect(received).toBe(expected)' in trial['error'] and expected in trial['error']
+        require(trial['wrongAmount'] == detected, 'Control mismatch ' + name)
+        require(any(s.endswith(f' for amount {amount + 1}') for s in console), 'No evidence of overcharge')
+
+
+def verify_inputs(cycle, phase, trials, counts):
+    profile = [0, 300, 0, 500, 0, 700]
+    delays = {'before': profile, 'after': profile + [180, 380, 650, 850, 100 + (cycle * 37) % 800],
+              'control': [0, 350]}[phase]
+    require([t['delay'] for t in trials] == delays, 'Unexpected delay sequence ' + phase)
+    for i, t in enumerate(trials):
+        require(t['quantity'] == (cycle + i) % 5 + 1 and t['name'] == f'{phase}-{i}', 'Unexpected trial input')
+        require(t['broken'] == (phase == 'control'), 'Mutation outside controls')
+        if phase == 'after' and i < len(profile):
+            counts['paired_after_passed'] += t['passed']
+        if phase == 'before' and not t['passed']:
+            events = t['events']
+            if (len(events) == 3 and events[0].startswith('Payment attempt') and
+                    events[1].startswith('Assertion failed') and events[2].startswith('Receipt generated')
+                    and 'Received: ""' in t['error']):
+                counts['empty_before_receipt'] += 1
 
 
 def check_cycle(directory, pid, counts, agent_ids, sessions):
@@ -54,6 +79,16 @@ def check_cycle(directory, pid, counts, agent_ids, sessions):
     patch = data(directory / 'patch.json')
     checks = data(directory / 'checks.json')
     report = data(directory / 'report.json')
+    cycle = int(directory.name)
+    verify_inputs(cycle, 'before', baseline['before'], counts)
+    if patch['accepted']:
+        verify_inputs(cycle, 'after', checks['after'], counts)
+        verify_inputs(cycle, 'control', checks['control'], counts)
+        counts['paired_trials'] += len(baseline['before'])
+        counts['paired_before_passed'] += sum(t['passed'] for t in baseline['before'])
+    else:
+        require(not checks['after'] and not checks['control'] and not (directory / 'candidate.ts').exists(),
+                'Rejected proposal executed')
     require((directory / 'QA.md').is_file(), 'Missing report')
     trials = baseline['before'] + checks['after'] + checks['control']
     expected = ['baseline', 'patch', 'checks', 'report'] + [t['name'] for t in trials]
@@ -97,9 +132,15 @@ def check_cycle(directory, pid, counts, agent_ids, sessions):
 
 
 def main(root):
+    inputs = set()
     for line in (root / 'source.sha256').read_text().splitlines():
         digest, name = line.split('  ', 1)
+        require(re.fullmatch(r'src/[a-z]+\.(?:ts|html)|package(?:-lock)?\.json|config/tirion-local\.toml', name),
+                'Unexpected source name')
+        inputs.add(name)
         require(hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, 'Different source ' + name)
+    require(inputs == {str(f) for f in Path('src').iterdir() if f.is_file()} |
+            {'package.json', 'package-lock.json', 'config/tirion-local.toml'}, 'Incomplete source manifest')
     log = events(root / 'events.jsonl')
     start, end = log[0], log[-1]
     require(start['kind'] == 'boot' and start['overnight'] and end['kind'] == 'end', 'Not a completed shift')
@@ -110,14 +151,23 @@ def main(root):
     require(duration >= 21600 and end['elapsedMs'] >= 21600000, 'Under six hours')
     cycles = [e['cycle'] for e in log if e['kind'] == 'cycle_complete']
     require(cycles == list(range(1, len(cycles)+1)) and cycles, 'Unexpected cycle list')
-    counts, ids, sessions = Counter(), set(), set()
+    require(data(root / 'cursor.json') == {'cycle': len(cycles)+1, 'done': True}, 'Missing completion marker')
+    require({d.name for d in root.iterdir() if d.is_dir()} == set(map(str, cycles)), 'Unaccounted cycle')
+    terminal = (root / 'console.log').read_text().splitlines()
+    records = (root / 'events.jsonl').read_text().splitlines()
+    record_set = set(records)
+    require([line for line in terminal if line in record_set] == records, 'Console and root journal disagree')
+    counts, ids, sessions = Counter(held=0, verified=0), set(), set()
+    held = []
     for cycle in cycles:
         check_cycle(root / str(cycle), start['pid'], counts, ids, sessions)
+        if not data(root / str(cycle) / 'report.json')['verified']:
+            held.append(cycle)
     print(json.dumps(dict(start=start['at'], end=end['at'], pid=start['pid'], wallSeconds=duration,
         monotonicMs=end['elapsedMs'], longestGapSeconds=max(gaps), cycles=len(cycles),
         heartbeats=sum(e['kind'] == 'heartbeat' for e in log), agents=len(ids),
         tirionSessions=len(sessions), traces=counts['before']+counts['after']+counts['control'],
-        **counts), indent=2))
+        heldCycles=held, **counts), indent=2))
 
 
 if __name__ == '__main__':
