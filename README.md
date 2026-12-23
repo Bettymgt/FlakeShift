@@ -6,6 +6,14 @@ Investigate an intermittent Playwright checkout, ask Tirion for a one-line repai
 
 [SonarQube Cloud · main](https://sonarcloud.io/dashboard?id=Bettymgt_FlakeShift&branch=main) · [Analysis history](https://github.com/Bettymgt/FlakeShift/commits/main/)
 
+## The six-hour run
+
+[Watch the 2:43 demo](https://raw.githubusercontent.com/Bettymgt/FlakeShift/main/docs/FlakeShift.mp4) · [Script](docs/demo.md) · [QA handoff](evidence/shift/QA.md) · [Timestamped log](evidence/shift/events.jsonl) · [Audit](evidence/shift/audit.json)
+
+On December 23, 2026, one Omega worker ran for **6 h 04 min 35 s**, from 07:25:52 to 13:30:27 UTC. It completed 69 investigations of the same checkout race. The guard held two proposals. Across the 67 accepted candidates, the same 402 inputs passed 201 times before the change and 402 times after. All 134 injected overcharges triggered the amount assertion.
+
+The [evidence index](evidence/README.md) includes all 1,285 Playwright traces, the CLI responses and a replay command. The source manifest matches revision `197e48a`. Later commits document and verify that run. No model or npm installation is required for the independent Python audit.
+
 ## What fails
 
 Night Roastery is an original sample checkout. A bag costs €12. When the receipt is already available, clicking Pay fills the total immediately. Otherwise the application completes the payment asynchronously. The same test reads the total immediately after the click. It can read an empty string while the transaction is still pending.
@@ -66,7 +74,7 @@ Each cycle starts from the original checkout and varies quantity and one latency
 
 ## Quality and AI disclosure
 
-The public repository is bound to the SonarQube Cloud project `Bettymgt_FlakeShift`. Check the gate on `main` and compare the latest analyzed commit with the repository. The [first analysis](https://github.com/Bettymgt/FlakeShift/runs/158542038106) was a baseline with no gate verdict. Any neutral result is insufficient for qualification. Keep the event gate unchanged.
+The public repository is bound to the SonarQube Cloud project `Bettymgt_FlakeShift`. Check the gate on `main` and compare the latest analyzed commit with the repository. The [first analysis](https://github.com/Bettymgt/FlakeShift/runs/158542038106) was a baseline with no gate verdict. The [first passing check](https://github.com/Bettymgt/FlakeShift/runs/158545139567) lists three new issues. Passing the gate does not imply zero issues. Keep the event gate unchanged.
 
 The Cloud project uses [automatic analysis](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/automatic-analysis). That mode does not import LCOV data. Coverage from the local test runs is separate. For a local server with a pre-created project, export the server URL and analysis token via `SONAR_HOST_URL` and `SONAR_TOKEN`, then run `npm run sonar -- -Dsonar.projectKey=flakeshift -Dsonar.qualitygate.wait=true`. Keep secrets out of the checkout. A passing local analysis does not establish a Cloud result.
 

@@ -1,0 +1,33 @@
+{
+  "start": "2026-12-23T07:25:52.216Z",
+  "end": "2026-12-23T13:30:27.690Z",
+  "pid": 16017,
+  "wallSeconds": 21875.474,
+  "monotonicMs": 21875473.315248,
+  "longestGapSeconds": 60.159,
+  "cycles": 69,
+  "heartbeats": 364,
+  "agents": 345,
+  "tirionSessions": 69,
+  "traces": 1285,
+  "heldCycles": [
+    24,
+    52
+  ],
+  "held": 2,
+  "verified": 67,
+  "empty_before_receipt": 207,
+  "paired_after_passed": 402,
+  "paired_trials": 402,
+  "paired_before_passed": 201,
+  "before": 414,
+  "before_passed": 207,
+  "after": 737,
+  "after_passed": 737,
+  "control": 134,
+  "control_passed": 0,
+  "operations": 1561,
+  "detections": 134,
+  "mixed": 69,
+  "accepted": 67
+}

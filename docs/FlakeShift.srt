@@ -1,0 +1,68 @@
+1
+00:00:00,000 --> 00:00:08,986
+Three bags cost €36. The test read an empty total before the receipt appeared. Watch the receipt arrive after the assertion.
+
+2
+00:00:08,986 --> 00:00:17,986
+Tirion was our primary coding agent. We ran its Build mode on a local Qwen model. Codex helped with integration, corrections and testing.
+
+3
+00:00:17,986 --> 00:00:25,986
+We asked Tirion for TypeScript source. Tool access was disabled. We reviewed its returned code and saved it manually.
+
+4
+00:00:25,986 --> 00:00:35,986
+Tirion drafted five agent steps and four tools. We corrected the SDK types and checked the graph before executing it.
+
+5
+00:00:35,986 --> 00:00:49,968
+Omega records each step. Five agents interpret the evidence. Four tools run the trials, constrain the patch and write the handoff.
+
+6
+00:00:49,968 --> 00:00:58,968
+The same test passed three times and failed three times. The Diagnostician compared events on the browser clock.
+
+7
+00:00:58,968 --> 00:01:09,968
+Wait for the receipt. The guard blocks all other edits, including removed assertions, skipped tests and timeout changes.
+
+8
+00:01:09,968 --> 00:01:19,640
+Eleven repaired trials passed. Then we charged one euro too much. Both negative controls failed on the amount as intended.
+
+9
+00:01:19,640 --> 00:01:28,394
+We killed the real worker after Investigator finished. The last durable checkpoint named Diagnostician as the next agent.
+
+10
+00:01:28,394 --> 00:01:40,291
+The new process loaded the saved checkpoint. It completed the diagnosis without replaying the baseline or Investigator.
+
+11
+00:01:40,291 --> 00:01:48,291
+The integration test checked the original baseline digest and found 23 distinct completed operations, each recorded once.
+
+12
+00:01:48,291 --> 00:01:56,291
+The guard held cycles 24 and 52. Neither ran a candidate. The final count excludes both from verified repairs.
+
+13
+00:01:56,291 --> 00:02:04,291
+SonarQube flagged unsafe conversion of agent messages. Tirion proposed a strict string check. We applied it to both handoffs.
+
+14
+00:02:04,291 --> 00:02:14,291
+One PID ran for 6 h 04 min 35 s. Both clocks exceeded six hours. We found no restart and checked all 364 heartbeats.
+
+15
+00:02:14,291 --> 00:02:24,291
+The same checkout race went from 201 to 402 passes in 402 matched trials. All 134 overcharges were detected.
+
+16
+00:02:24,291 --> 00:02:34,291
+SonarQube Cloud passed this revision with three issues open. Automatic analysis does not import our local coverage. No gate change was made.
+
+17
+00:02:34,291 --> 00:02:43,291
+The reviewer gets the candidate, measurements, negative controls and Playwright traces. FlakeShift never merges a change automatically.
+

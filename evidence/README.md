@@ -10,12 +10,22 @@
 - [Cycle 24](examples/24/QA.md) shows a [rejected proposal](examples/24/patch.json). The model returned prose. The guard held it, so there is no candidate and no after score.
 - These examples were copied from completed cycles of the continuous job. The accepted source change is shown as a unified diff. The full evidence archive includes the candidate file itself.
 
-## Recheck a full evidence download
+## Six-hour campaign
 
-Unpack the original evidence archive beside the project files. Use Python 3.10 or later in the checkout root. The audit reads files only, runs without model access and exits with an error on inconsistent records.
+[QA report](shift/QA.md) · [Audit JSON](shift/audit.json) · [All cycle IDs](shift/cycles.csv) · [Launch](shift/launch.txt) · [Root journal](shift/events.jsonl) · [Full stdout and stderr](shift/console.log)
+
+The three archives [1–23](shift/cycles-01-23.zip), [24–46](shift/cycles-24-46.zip) and [47–69](shift/cycles-47-69.zip) include the 3,264 evidence files from the original job. The first includes the shared root files. Only the ephemeral SQLite owner lock is omitted. Each ZIP can be opened separately.
+
+## Check the downloaded evidence
+
+Start from a fresh clone without a pre-existing `runs/night-20261223` folder. Use Python 3.10 or later in the checkout root. The audit reads files only, runs without model access and exits with an error on inconsistent records.
 
 ```bash
-python3 docs/audit.py runs/night-20261223
+(cd evidence/shift && sha256sum -c SHA256SUMS)
+for archive in evidence/shift/cycles-*.zip; do unzip -nq "$archive"; done
+sha256sum -c runs/night-20261223/source.sha256
+python3 docs/audit.py runs/night-20261223 > runs/rechecked.json
+diff -u evidence/shift/audit.json runs/rechecked.json
 ```
 
 The audit checks the launch manifest against the checkout, duration on two clocks, one PID, the cycle cursor, completed operation names, five unique agent responses per cycle, Tirion session IDs, trace archives and browser messages. It compares all original and repaired trial inputs, verifies the exact source change and checks the injected prices against the assertion errors. The evidence supports a review of this machine's records. It has no third-party timestamp or external attestation.
