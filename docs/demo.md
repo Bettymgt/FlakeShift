@@ -1,6 +1,6 @@
 # FlakeShift · demo script
 
-The English captions carry the story in this silent 2 min 43 s video. The time cuts are labeled. All times inside the evidence use UTC. Each row gives the on-screen sequence and optional narration.
+The English captions carry the story in this silent 2 min 53 s video. The time cuts are labeled. All times inside the evidence use UTC. Each row gives the on-screen sequence and optional narration.
 
 | Time | Show | Caption or narration |
 | --- | --- | --- |
@@ -19,8 +19,9 @@ The English captions carry the story in this silent 2 min 43 s video. The time c
 | 1:56–2:04 | Two findings, one validation function | SonarQube flagged unsafe conversion of agent messages. Tirion proposed a strict string check. We applied it to both handoffs. |
 | 2:04–2:14 | Six hours on one Omega worker | One PID ran for 6 h 04 min 35 s. Both clocks exceeded six hours. We found no restart and checked all 364 heartbeats. |
 | 2:14–2:24 | A stress test of one checkout race | The same checkout race went from 201 to 402 passes in 402 matched trials. All 134 overcharges were detected. |
-| 2:24–2:34 | First passing Cloud check on main | SonarQube Cloud passed this revision with three issues open. Automatic analysis does not import our local coverage. No gate change was made. |
-| 2:34–2:43 | A reviewer gets the evidence | The reviewer gets the candidate, measurements, negative controls and Playwright traces. FlakeShift never merges a change automatically. |
+| 2:24–2:34 | A later check caught unsafe file access | Cloud flagged three file reads. We confined the audit to local runs, rejected symbolic links and added five tests. |
+| 2:34–2:44 | Quality Gate passed on main | The unchanged gate passed. No issues remained open. Automatic analysis does not import the separate local coverage measurements. |
+| 2:44–2:53 | A reviewer gets the evidence | The reviewer gets the candidate, measurements, negative controls and Playwright traces. FlakeShift never merges a change automatically. |
 
 ## Source material
 
@@ -29,4 +30,4 @@ The English captions carry the story in this silent 2 min 43 s video. The time c
 - The [Omega checkpoint timeline](../evidence/examples/1/events.jsonl) groups close events and speeds up the wait for inference. The node answers come from the corresponding checkpoint.
 - The process interruption uses the [original terminal recording](../evidence/crash/crash1.log) and its [timing file](../evidence/crash/crash1.time). The interruption plays at normal speed and the restart at five times speed. To repeat on a new run, use `npm run crash`.
 - The [unattended log](../evidence/shift/events.jsonl) and [QA report](../evidence/shift/QA.md) refer to a different process than the recovery test.
-- The video shows the [first successful Cloud gate](https://github.com/Bettymgt/FlakeShift/runs/158545139567). The [project dashboard](https://sonarcloud.io/dashboard?id=Bettymgt_FlakeShift&branch=main) tracks later revisions.
+- The video shows the [Cloud failure](https://github.com/Bettymgt/FlakeShift/runs/158631451725) and the [passing check after the fix](https://github.com/Bettymgt/FlakeShift/runs/158634713802). The [project dashboard](https://sonarcloud.io/dashboard?id=Bettymgt_FlakeShift&branch=main) tracks later revisions.

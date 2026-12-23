@@ -1,0 +1,3 @@
+2026-12-23T13:44:19.6011948Z {"rule":"pythonsecurity:S8707","component":"Bettymgt_FlakeShift:docs/audit.py","line":165,"severity":"MAJOR","type":"VULNERABILITY"}
+2026-12-23T13:44:19.6012957Z {"rule":"pythonsecurity:S8707","component":"Bettymgt_FlakeShift:docs/audit.py","line":164,"severity":"MAJOR","type":"VULNERABILITY"}
+2026-12-23T13:44:19.6013554Z {"rule":"pythonsecurity:S8707","component":"Bettymgt_FlakeShift:docs/audit.py","line":144,"severity":"MAJOR","type":"VULNERABILITY"}

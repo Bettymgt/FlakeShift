@@ -60,9 +60,13 @@ The same checkout race went from 201 to 402 passes in 402 matched trials. All 13
 
 16
 00:02:24,291 --> 00:02:34,291
-SonarQube Cloud passed this revision with three issues open. Automatic analysis does not import our local coverage. No gate change was made.
+Cloud flagged three file reads. We confined the audit to local runs, rejected symbolic links and added five tests.
 
 17
-00:02:34,291 --> 00:02:43,291
+00:02:34,291 --> 00:02:44,291
+The unchanged gate passed. No issues remained open. Automatic analysis does not import the separate local coverage measurements.
+
+18
+00:02:44,291 --> 00:02:53,291
 The reviewer gets the candidate, measurements, negative controls and Playwright traces. FlakeShift never merges a change automatically.
 

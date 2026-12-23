@@ -8,11 +8,11 @@ Investigate an intermittent Playwright checkout, ask Tirion for a one-line repai
 
 ## The six-hour run
 
-[Watch the 2:43 demo](https://raw.githubusercontent.com/Bettymgt/FlakeShift/main/docs/FlakeShift.mp4) · [Script](docs/demo.md) · [QA handoff](evidence/shift/QA.md) · [Timestamped log](evidence/shift/events.jsonl) · [Audit](evidence/shift/audit.json)
+[Watch the 2:53 demo](https://raw.githubusercontent.com/Bettymgt/FlakeShift/main/docs/FlakeShift.mp4) · [Script](docs/demo.md) · [QA handoff](evidence/shift/QA.md) · [Timestamped log](evidence/shift/events.jsonl) · [Audit](evidence/shift/audit.json)
 
 On December 23, 2026, one Omega worker ran for **6 h 04 min 35 s**, from 07:25:52 to 13:30:27 UTC. It completed 69 investigations of the same checkout race. The guard held two proposals. Across the 67 accepted candidates, the same 402 inputs passed 201 times before the change and 402 times after. All 134 injected overcharges triggered the amount assertion.
 
-The [evidence index](evidence/README.md) includes all 1,285 Playwright traces, the CLI responses and a replay command. The source manifest matches revision `197e48a`. Later commits document and verify that run. No model or npm installation is required for the independent Python audit.
+The [evidence index](evidence/README.md) includes all 1,285 Playwright traces, the CLI responses and a replay command. The source manifest matches revision `197e48a`. Later commits document and verify that run. The independent audit only needs Python 3.10+ and the local evidence. GitHub Actions also replays the audit and runs the TypeScript checks and Python safety tests on every push to main.
 
 ## What fails
 
@@ -22,12 +22,13 @@ The lab varies application latency deliberately and runs real Chromium assertion
 
 ## Run locally
 
-Use Linux, Node 24.10 or later in the 24.x line, npm and Chromium. The tested toolchain is Node 24.22.3, Playwright 1.66.1, Tirion 0.6.0.998 and Omega 1.9.0. Set up [local inference and Tirion](docs/local-model.md) first for any command that invokes the agents. The tests and type checker need no model.
+Use Linux, Node 24.10 or later in the 24.x line, npm and Chromium. The tested toolchain is Node 24.22.3, Playwright 1.66.1, Tirion 0.6.0.998 and Omega 1.9.0. Set up [local inference and Tirion](docs/local-model.md) first for any command that invokes the agents. The unit tests and type checker need no model. Python 3.10+ is needed for evidence verification and its five path tests.
 
 ```bash
 npm ci
 npm run check
 npm test
+python3 -m unittest discover -s test -p '*_test.py'
 
 # Choose an installed Chromium, or leave CHROMIUM_PATH unset and run
 # npx playwright install chromium
@@ -74,10 +75,10 @@ Each cycle starts from the original checkout and varies quantity and one latency
 
 ## Quality and AI disclosure
 
-The public repository is bound to the SonarQube Cloud project `Bettymgt_FlakeShift`. Check the gate on `main` and compare the latest analyzed commit with the repository. The [first analysis](https://github.com/Bettymgt/FlakeShift/runs/158542038106) was a baseline with no gate verdict. The [first passing check](https://github.com/Bettymgt/FlakeShift/runs/158545139567) lists three new issues. Passing the gate does not imply zero issues. Keep the event gate unchanged.
+The public repository is bound to the SonarQube Cloud project `Bettymgt_FlakeShift`. Check the gate on `main` and compare the latest analyzed commit with the repository. The [first analysis](https://github.com/Bettymgt/FlakeShift/runs/158542038106) was a baseline with no gate verdict. A later check failed on three unsafe file reads in the audit tool. We fixed the paths, added five tests and [verified the unchanged gate](evidence/sonar/README.md) with no issues remaining.
 
 The Cloud project uses [automatic analysis](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/automatic-analysis). That mode does not import LCOV data. Coverage from the local test runs is separate. For a local server with a pre-created project, export the server URL and analysis token via `SONAR_HOST_URL` and `SONAR_TOKEN`, then run `npm run sonar -- -Dsonar.projectKey=flakeshift -Dsonar.qualitygate.wait=true`. Keep secrets out of the checkout. A passing local analysis does not establish a Cloud result.
 
-**Tirion** was the primary coding agent. It planned the approach and generated module drafts, the Omega graph, browser sample, repair and verification logic, persistence, reports, tests and a SonarQube fix. We used its headless Build sessions with a local model and reviewed the returned code before integrating it. Tirion is also called for every eligible runtime repair. **Qwen3.5-4B** runs locally via llama.cpp for both Tirion and Omega. **OpenAI Codex** supported setup, specifications, integration, corrections to generated code, testing, evidence review and documentation. No paid inference API was used.
+**Tirion** was the primary coding agent. It planned the approach and generated module drafts, the Omega graph, browser sample, repair and verification logic, persistence, reports, tests and a SonarQube fix. We used its headless Build sessions with a local model and reviewed the returned code before integrating it. Tirion is also called for every eligible runtime repair. **Qwen3.5-4B** runs locally via llama.cpp for both Tirion and Omega. **OpenAI Codex** supported setup, specifications, integration, corrections to generated code, testing, independent evidence verification, security fixes to the audit reader, CI, video preparation and documentation. No paid inference API was used.
 
 See the [build record](docs/build.md) and [demo script](docs/demo.md). The MIT license covers the original project code. External tools, dependencies and model weights retain their own licenses.
